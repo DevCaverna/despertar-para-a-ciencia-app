@@ -1,24 +1,28 @@
 import { initializeApp, getApps } from 'firebase/app';
 import { connectAuthEmulator, getAuth, type Auth } from 'firebase/auth';
 
-const config = {
+import { resolveFirebaseConfig } from '@/config/env';
+
+const resolvedFirebase = resolveFirebaseConfig({
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
+  authEmulatorUrl: import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_URL,
+});
 
-export const firebaseConfigurationAvailable = Object.values(config).every(Boolean);
+export const firebaseConfigurationAvailable = resolvedFirebase.available;
 
 let authInstance: Auth | null = null;
 
-if (firebaseConfigurationAvailable) {
-  const app = getApps()[0] ?? initializeApp(config);
+if (resolvedFirebase.available) {
+  const app = getApps()[0] ?? initializeApp(resolvedFirebase.config);
   authInstance = getAuth(app);
 
-  const emulatorUrl = import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_URL;
-  if (emulatorUrl) {
-    connectAuthEmulator(authInstance, emulatorUrl, { disableWarnings: true });
+  if (resolvedFirebase.emulatorUrl) {
+    connectAuthEmulator(authInstance, resolvedFirebase.emulatorUrl, {
+      disableWarnings: true,
+    });
   }
 }
 

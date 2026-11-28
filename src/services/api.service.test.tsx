@@ -16,6 +16,7 @@ const detail: PublishedPostDetail = {
   content: 'Introdução.\n\nConclusão.',
   publishedAt: '2026-11-18T12:00:00.000Z',
   author: null,
+  academicSource: null,
 };
 
 describe('cliente HTTP centralizado', () => {
@@ -29,6 +30,31 @@ describe('cliente HTTP centralizado', () => {
   afterEach(() => {
     cleanup();
     api.defaults.adapter = originalAdapter;
+  });
+
+  it('envia token na listagem e no detalhe privado de rascunhos', async () => {
+    render(<ApiProvider>{null}</ApiProvider>);
+    const adapter = vi.fn<AxiosAdapter>(async (config) => ({
+      data: [],
+      status: 200,
+      statusText: 'OK',
+      headers: new AxiosHeaders(),
+      config,
+    }));
+    api.defaults.adapter = adapter;
+    const posts = new PostService(api);
+
+    await posts.listDrafts(2, 20);
+    await posts.getDraft(detail.id);
+
+    expect(adapter.mock.calls[0][0]).toMatchObject({
+      url: '/posts/drafts',
+      params: { page: 2, perPage: 20 },
+    });
+    expect(adapter.mock.calls[1][0].url).toBe(`/posts/drafts/${detail.id}`);
+    for (const [config] of adapter.mock.calls) {
+      expect(config.headers.get('Authorization')).toBe('Bearer fresh-token');
+    }
   });
 
   it('consulta posts com paginação e cancelamento, sem pedir ou enviar token', async () => {
