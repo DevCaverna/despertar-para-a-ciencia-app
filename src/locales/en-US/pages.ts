@@ -49,6 +49,16 @@ export const pages = {
   academicWorkSelectedIntro:
     'Review the research you chose before creating an assisted publication.',
   academicWorkGenerationUnavailable: 'Assisted draft creation is not available yet.',
+  academicWorkGenerateAction: 'Generate draft',
+  academicWorkGenerating: 'Generating draft…',
+  academicWorkGenerateNote:
+    'The generated content will be saved as a draft for human review before publication.',
+  academicWorkGenerateSuccessTitle: 'Draft generated',
+  academicWorkGenerateSuccessIntro:
+    'The draft was saved linked to the original work and is ready for review and editing.',
+  academicWorkOpenDraftEditor: 'Open in draft editor',
+  academicWorkAlreadyHasPost: 'A post linked to this academic work already exists.',
+  academicWorkGenerateError: 'Could not generate the draft right now. Please try again shortly.',
   feedEyebrow: 'Science communication',
   feedTitle: 'Publications',
   feedIntro: 'Discover new perspectives on science in posts from our community.',

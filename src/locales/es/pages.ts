@@ -51,6 +51,17 @@ export const pages = {
   academicWorkSelectedIntro:
     'Revisa la investigación elegida antes de crear una publicación asistida.',
   academicWorkGenerationUnavailable: 'La creación asistida de borradores aún no está disponible.',
+  academicWorkGenerateAction: 'Generar borrador',
+  academicWorkGenerating: 'Generando borrador…',
+  academicWorkGenerateNote:
+    'El contenido generado se guardará como borrador para revisión humana antes de publicarse.',
+  academicWorkGenerateSuccessTitle: 'Borrador generado',
+  academicWorkGenerateSuccessIntro:
+    'El borrador se guardó vinculado al trabajo original y ya puede revisarse y editarse.',
+  academicWorkOpenDraftEditor: 'Abrir en el editor de borradores',
+  academicWorkAlreadyHasPost: 'Ya existe una publicación vinculada a este trabajo académico.',
+  academicWorkGenerateError:
+    'No se pudo generar el borrador en este momento. Inténtalo de nuevo en unos instantes.',
   feedEyebrow: 'Divulgación científica',
   feedTitle: 'Publicaciones',
   feedIntro:
