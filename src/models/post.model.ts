@@ -1,15 +1,3 @@
-export interface DraftPost {
-  id: string;
-  authorId: string;
-  title: string;
-  content: string;
-  status: 'DRAFT';
-  rejectionReason: string | null;
-  publishedAt: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export interface PublicPostAuthor {
   id: string;
   name: string;
@@ -39,4 +27,17 @@ export interface AcademicSourceReference {
   journal: string | null;
   doi: string;
   url: string | null;
+}
+
+export interface DraftPost {
+  id: string;
+  authorId: string;
+  externalWorkId?: string | null;
+  title: string;
+  content: string;
+  status: 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED';
+  rejectionReason: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }

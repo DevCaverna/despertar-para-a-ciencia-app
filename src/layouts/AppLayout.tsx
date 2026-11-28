@@ -60,12 +60,20 @@ export function AppLayout({ children }: { children: ReactNode }) {
               </NavLink>
             )}
             {user && profileStatus === 'ready' && editorAccess === 'allowed' && (
-              <NavLink
-                className="inline-flex min-h-9 items-center text-sm text-ink-secondary hover:text-ink hover:no-underline aria-[current=page]:font-semibold aria-[current=page]:text-ink max-[720px]:text-xs"
-                to="/drafts"
-              >
-                {t('myDrafts')}
-              </NavLink>
+              <>
+                <NavLink
+                  className="inline-flex min-h-9 items-center text-sm text-ink-secondary hover:text-ink hover:no-underline aria-[current=page]:font-semibold aria-[current=page]:text-ink max-[720px]:text-xs"
+                  to="/drafts"
+                >
+                  {t('myDrafts')}
+                </NavLink>
+                <NavLink
+                  className="inline-flex min-h-9 items-center text-sm text-ink-secondary hover:text-ink hover:no-underline aria-[current=page]:font-semibold aria-[current=page]:text-ink max-[720px]:text-xs"
+                  to="/academic-works"
+                >
+                  {t('academicWorksNav')}
+                </NavLink>
+              </>
             )}
           </nav>
           <div className="flex min-w-0 flex-wrap items-center gap-5 max-[720px]:gap-1">

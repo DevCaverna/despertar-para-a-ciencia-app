@@ -22,6 +22,10 @@ export class PostService {
     return this.api.patch<DraftPost>(`/posts/${encodeURIComponent(id)}`, payload);
   }
 
+  generateDraftFromWork(externalWorkId: string): Promise<AxiosResponse<DraftPost>> {
+    return this.api.post<DraftPost>('/posts/from-academic-work', { externalWorkId });
+  }
+
   listPublished(
     page: number,
     perPage: number,

@@ -213,4 +213,38 @@ describe('cliente HTTP centralizado', () => {
     await expect(api.get('/users/profile')).rejects.toMatchObject({ response: { status: 401 } });
     expect(requests).toBe(2);
   });
+
+  it('envia requisição autenticada para gerar rascunho a partir de um trabalho acadêmico', async () => {
+    render(<ApiProvider>{null}</ApiProvider>);
+    const workId = '019abcde-f000-7000-8000-000000000003';
+    const adapter = vi.fn<AxiosAdapter>(async (config) => ({
+      data: {
+        id: '019abcde-f000-7000-8000-000000000010',
+        authorId: '019abcde-f000-7000-8000-000000000001',
+        externalWorkId: workId,
+        title: 'Rascunho gerado',
+        content: 'Texto inicial.',
+        status: 'DRAFT',
+        rejectionReason: null,
+        publishedAt: null,
+        createdAt: '2026-11-28T14:00:00.000Z',
+        updatedAt: '2026-11-28T14:00:00.000Z',
+      },
+      status: 201,
+      statusText: 'Created',
+      headers: new AxiosHeaders(),
+      config,
+    }));
+    api.defaults.adapter = adapter;
+
+    const { data } = await new PostService(api).generateDraftFromWork(workId);
+
+    expect(data.externalWorkId).toBe(workId);
+    expect(adapter.mock.calls[0]?.[0]).toMatchObject({
+      method: 'post',
+      url: '/posts/from-academic-work',
+      data: JSON.stringify({ externalWorkId: workId }),
+    });
+    expect(adapter.mock.calls[0]?.[0].headers.get('Authorization')).toBe('Bearer fresh-token');
+  });
 });

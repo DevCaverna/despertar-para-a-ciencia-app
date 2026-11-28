@@ -58,7 +58,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setProfileStatus(current.active ? 'ready' : 'inactive');
       if (current.active) {
         try {
-          const token = await auth?.currentUser?.getIdTokenResult();
+          const token = await auth?.currentUser?.getIdTokenResult(true);
           if (requestId !== profileRequestId.current || uid !== auth?.currentUser?.uid) return null;
           const roles = token?.claims.roles;
           setEditorAccess(
