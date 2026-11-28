@@ -41,6 +41,7 @@ const detail: PublishedPostDetail = {
   author: null,
   publishedAt: '2026-11-18T12:00:00.000Z',
   content: 'Conteúdo completo.',
+  academicSource: null,
 };
 
 function CurrentURL() {

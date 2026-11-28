@@ -6,6 +6,7 @@ import { Link, useLocation, useParams, type To } from 'react-router';
 import { useApi } from '@/hooks/useApi';
 import type { PublishedPostDetail } from '@/models/post.model';
 import { PostService } from '@/services/post.service';
+import { getAcademicSourceUrl } from '@/utils/get-academic-source-url.util';
 
 const postIdPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const headingClass = 'scroll-mt-32 wrap-anywhere';
@@ -92,6 +93,8 @@ function PostReader({ id, backTo }: { id?: string; backTo: To }) {
   useEffect(() => {
     if (status !== 'loading') heading.current?.focus();
   }, [status]);
+  const academicSource = result.status === 'success' ? result.post.academicSource : null;
+  const academicSourceUrl = academicSource ? getAcademicSourceUrl(academicSource) : undefined;
 
   return (
     <div className="mx-auto max-w-[75ch] px-4 pt-5 pb-10 sm:px-6 sm:pt-8 md:pb-16">
@@ -166,6 +169,39 @@ function PostReader({ id, backTo }: { id?: string; backTo: To }) {
             <p className="mt-6 text-base leading-relaxed wrap-anywhere whitespace-pre-wrap sm:mt-8 sm:text-lg">
               {result.post.content}
             </p>
+            {academicSource && (
+              <section
+                aria-labelledby="academic-source-heading"
+                className="mt-8 border-t border-line pt-5 sm:mt-10 sm:pt-6"
+              >
+                <h2 id="academic-source-heading" className="text-lg font-semibold">
+                  {t('postSourceHeading')}
+                </h2>
+                <p className="mt-3 font-medium wrap-anywhere">{academicSource.title}</p>
+                {academicSource.journal && (
+                  <p className="mt-2 text-sm text-ink-secondary">
+                    <span className="font-semibold">{t('postSourcePeriodical')}: </span>
+                    {academicSource.journal}
+                  </p>
+                )}
+                {academicSource.doi && (
+                  <p className="mt-2 text-sm text-ink-secondary wrap-anywhere">
+                    <span className="font-semibold">{t('postSourceDoi')}: </span>
+                    {academicSource.doi}
+                  </p>
+                )}
+                {academicSourceUrl && (
+                  <a
+                    href={academicSourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex min-h-11 items-center rounded-sm font-semibold text-brand underline-offset-4 hover:underline focus-visible:outline-brand"
+                  >
+                    {t('postSourceAccess')}
+                  </a>
+                )}
+              </section>
+            )}
           </article>
           <div className="mt-8 border-t border-line pt-3">
             <BackToFeed to={backTo} />
