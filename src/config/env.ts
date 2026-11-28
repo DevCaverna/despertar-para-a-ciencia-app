@@ -99,4 +99,3 @@ export function resolveFirebaseConfig(env: FirebaseEnvInput): ResolvedFirebaseCo
     emulatorUrl,
   };
 }
-
