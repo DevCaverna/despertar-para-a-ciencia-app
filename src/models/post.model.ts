@@ -19,6 +19,27 @@ export interface PublishedPostPage {
 
 export interface PublishedPostDetail extends PublishedPost {
   content: string;
+  academicSource: AcademicSourceReference | null;
+}
+
+export interface AcademicSourceReference {
+  title: string;
+  journal: string | null;
+  doi: string;
+  url: string | null;
+}
+
+export interface DraftPost {
+  id: string;
+  authorId: string;
+  externalWorkId?: string | null;
+  title: string;
+  content: string;
+  status: 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'REJECTED';
+  rejectionReason: string | null;
+  publishedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type ReviewDecision = 'PUBLISHED' | 'REJECTED';

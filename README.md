@@ -46,10 +46,15 @@ Sem `VITE_FIREBASE_AUTH_EMULATOR_URL`, o SDK utiliza o serviço Firebase configu
 - Login e restauração de sessão Firebase; carregamento do perfil local e apresentação específica para perfil ausente, inativo ou falha recuperável.
 - Renovação controlada do ID Token uma vez após `401` em requisições autenticadas, logout e navegação entre feed, login e cadastro.
 - Feed público em `/`, com paginação em `/?page=2`. A consulta `GET /posts?page=1&perPage=20` não envia token e retorna `{ items, page, perPage, hasNextPage }`. Cada item contém `id`, `title`, `publishedAt` (ISO 8601) e `author` (`{ id, name }` ou `null`). A ordem da API é preservada.
-- Leitura pública em `/posts/:id`. `GET /posts/:id` recebe um UUIDv7 e retorna os mesmos campos públicos do feed mais `content` (texto simples). A API não retorna posts não publicados. Os links do feed preservam a página de origem para o retorno, sem alterar a URL da publicação.
+- Leitura pública em `/posts/:id`. `GET /posts/:id` recebe um UUIDv7 e retorna os mesmos campos públicos do feed mais `content` (texto simples) e `academicSource` (`null` ou `{ title, journal, doi, url }`). A API não retorna posts não publicados. A página apresenta a fonte acadêmica somente quando disponível e oferece acesso seguro à URL HTTP(S) ou ao resolvedor DOI. Os links do feed preservam a página de origem para o retorno, sem alterar a URL da publicação.
 - Painel autenticado em `/dashboard`. Administradores com perfil ativo podem ler posts na fila de revisão e aprová-los ou rejeitá-los. O detalhe exibe o resumo, os metadados e os links do trabalho acadêmico vinculado.
+- Área `/drafts` para colaboradores e administradores com perfil ativo. Permite criar, listar e editar os próprios rascunhos. A listagem usa `GET /posts/drafts?page=1&perPage=20`, o editor consulta `GET /posts/drafts/:id`, e os salvamentos usam `POST /posts` e `PATCH /posts/:id`.
+- Consulta de trabalhos acadêmicos importados em `/academic-works` e `/academic-works/:id`, disponível a colaboradores e administradores com perfil ativo. A lista é paginada; o detalhe mostra autores, fonte, data parcial, resumo, DOI e URL quando presentes. A seleção encaminha o ID do trabalho a `/academic-works/:id/generate`, que aciona `POST /posts/from-academic-work` para gerar o `Post` em `DRAFT` vinculado ao trabalho selecionado e oferece acesso a `/drafts/:id/edit`.
+
+Para conferir rascunhos no ambiente local descrito acima, entre com uma conta de teste com papel COLLABORATOR ou ADMIN. Crie um rascunho, reabra pelo link da lista, edite e recarregue para conferir a persistência. Com mais de 20 rascunhos, verifique a navegação entre páginas.
 
 Os endpoints e corpos seguem a documentação atual da API (`POST /users/send-email-verification-code`, `POST/GET/PATCH /users/profile`). Claims de perfil são atualizadas pela API; após o cadastro, o Firebase ID Token é renovado antes de novas requisições autenticadas.
+O app consulta as claims `roles` do ID Token ao carregar o perfil para mostrar as rotas editoriais; a API continua responsável por autorizar cada requisição.
 
 ## Organização
 
