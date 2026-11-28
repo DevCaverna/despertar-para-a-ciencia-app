@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { Navigate, useLocation } from 'react-router';
 
 import { LoadingState } from '@/components/LoadingState';
+import { EditorialReview } from '@/components/posts/EditorialReview';
 import { RouteStatus } from '@/components/RouteStatus';
 import { useSession } from '@/contexts/SessionContext';
 
@@ -48,6 +49,7 @@ export function DashboardPage() {
           {t('homeGreeting', { name: profile?.name ?? user.displayName ?? t('scientist') })}
         </p>
       </section>
+      {profile?.active && <EditorialReview key={user.uid} user={user} />}
     </div>
   );
 }

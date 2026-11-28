@@ -1,6 +1,13 @@
 import type { AxiosInstance, AxiosResponse } from 'axios';
 
-import type { DraftPost, PublishedPostDetail, PublishedPostPage } from '@/models/post.model';
+import type {
+  DraftPost,
+  PublishedPostDetail,
+  PublishedPostPage,
+  ReviewDecision,
+  ReviewQueueDetail,
+  ReviewQueuePage,
+} from '@/models/post.model';
 import type { DraftValues } from '@/schemas/post.schemas';
 
 export class PostService {
@@ -44,5 +51,19 @@ export class PostService {
       signal,
       headers: { Authorization: false },
     });
+  }
+
+  listReviewQueue(page: number, signal: AbortSignal): Promise<AxiosResponse<ReviewQueuePage>> {
+    return this.api.get<ReviewQueuePage>('/posts/review-queue', { params: { page }, signal });
+  }
+
+  getReviewQueuePost(id: string, signal: AbortSignal): Promise<AxiosResponse<ReviewQueueDetail>> {
+    return this.api.get<ReviewQueueDetail>(`/posts/review-queue/${encodeURIComponent(id)}`, {
+      signal,
+    });
+  }
+
+  async decideReview(id: string, status: ReviewDecision): Promise<void> {
+    await this.api.patch(`/posts/review-queue/${encodeURIComponent(id)}/decision`, { status });
   }
 }

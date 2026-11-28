@@ -9,7 +9,12 @@ import App from '@/App';
 import { useSession } from '@/contexts/SessionContext';
 import { ThemeProvider } from '@/contexts/ThemeContext';
 import type { AcademicWork, AcademicWorkPage } from '@/models/academic-work.model';
-import type { PublishedPostDetail, PublishedPostPage } from '@/models/post.model';
+import type {
+  PublishedPostDetail,
+  PublishedPostPage,
+  ReviewQueueDetail,
+  ReviewQueuePage,
+} from '@/models/post.model';
 import { AcademicWorkService } from '@/services/academic-work.service';
 import { completeProfile, createFirebaseAccount, loginWithPassword } from '@/services/auth.service';
 import { PostService } from '@/services/post.service';
@@ -73,6 +78,109 @@ function renderApp(url = '/', state?: unknown) {
     </MemoryRouter>,
   );
 }
+
+describe('decisão editorial no painel', () => {
+  const reviewer = {
+    ...user,
+    getIdTokenResult: vi.fn(),
+  };
+  const activeProfile = {
+    id: 'reviewer',
+    name: 'Maria Silva',
+    email: 'maria@example.com',
+    active: true,
+    createdAt: '',
+    updatedAt: '',
+  };
+  const original = {
+    id: 'academic-work',
+    title: 'Trabalho de origem',
+    authors: ['Emmy Noether', 'George Pólya'],
+    journal: 'Revista Científica',
+    publicationDate: '2026-09',
+    abstract: 'Resumo original do trabalho acadêmico.',
+    doi: '10.1234/original',
+    url: 'https://example.org/original',
+  };
+  const pending: ReviewQueueDetail = {
+    id: detail.id,
+    title: detail.title,
+    author: detail.author,
+    content: detail.content,
+    externalWork: original,
+  };
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    reviewer.getIdTokenResult.mockResolvedValue({ claims: { roles: ['ADMIN'] } });
+    vi.mocked(useSession).mockReturnValue({
+      ...guest,
+      user: reviewer,
+      profile: activeProfile,
+      status: 'authenticated',
+      profileStatus: 'ready',
+    });
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ['Aprovar e publicar', 'PUBLISHED', 'Post publicado.'],
+    ['Rejeitar post', 'REJECTED', 'Post rejeitado.'],
+  ])('registra %s para um post aberto e atualiza a fila', async (label, status, result) => {
+    const reviewPage: ReviewQueuePage = { items: [pending], hasNextPage: false };
+    const emptyPage: ReviewQueuePage = { items: [], hasNextPage: false };
+    const listReviewQueue = vi
+      .spyOn(PostService.prototype, 'listReviewQueue')
+      .mockResolvedValueOnce({ data: reviewPage } as AxiosResponse<ReviewQueuePage>)
+      .mockResolvedValue({ data: emptyPage } as AxiosResponse<ReviewQueuePage>);
+    vi.spyOn(PostService.prototype, 'getReviewQueuePost').mockResolvedValue({
+      data: pending,
+    } as AxiosResponse<ReviewQueueDetail>);
+    const decide = vi.spyOn(PostService.prototype, 'decideReview').mockResolvedValue(undefined);
+    const interaction = userEvent.setup();
+
+    renderApp('/dashboard');
+    await interaction.click(
+      await screen.findByRole('button', { name: new RegExp(pending.title) }, { timeout: 5000 }),
+    );
+    expect(await screen.findByText(pending.content)).toBeVisible();
+    expect(screen.getByText(original.title)).toBeVisible();
+    expect(screen.getByText(original.abstract)).toBeVisible();
+    expect(screen.getByText('Emmy Noether e George Pólya')).toBeVisible();
+    expect(screen.getByText(original.journal)).toBeVisible();
+    expect(screen.getByText(original.publicationDate)).toBeVisible();
+    expect(screen.getByRole('link', { name: original.doi })).toHaveAttribute(
+      'href',
+      `https://doi.org/${original.doi}`,
+    );
+    expect(screen.getByRole('link', { name: 'Abrir fonte original' })).toHaveAttribute(
+      'href',
+      original.url,
+    );
+    await interaction.click(await screen.findByRole('button', { name: label }));
+
+    expect(await screen.findByText(result)).toBeVisible();
+    expect(await screen.findByText('Nenhum post aguardando revisão.')).toBeVisible();
+    expect(decide).toHaveBeenCalledExactlyOnceWith(pending.id, status);
+    expect(listReviewQueue).toHaveBeenCalledTimes(2);
+  });
+
+  it('não consulta a fila para colaboradores', async () => {
+    reviewer.getIdTokenResult.mockResolvedValue({ claims: { roles: ['COLLABORATOR'] } });
+    const list = vi.spyOn(PostService.prototype, 'listReviewQueue');
+    renderApp('/dashboard');
+    expect(await screen.findByRole('heading', { level: 1 }, { timeout: 5000 })).toBeVisible();
+    expect(reviewer.getIdTokenResult).toHaveBeenCalled();
+    expect(
+      screen.queryByRole('heading', { name: 'Fila de revisão editorial' }),
+    ).not.toBeInTheDocument();
+    expect(list).not.toHaveBeenCalled();
+  });
+});
 
 describe('rotas públicas e sessão', () => {
   let listPublished: MockInstance<PostService['listPublished']>;
