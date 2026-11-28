@@ -16,6 +16,7 @@ const detail: PublishedPostDetail = {
   content: 'Introdução.\n\nConclusão.',
   publishedAt: '2026-11-18T12:00:00.000Z',
   author: null,
+  academicSource: null,
 };
 
 describe('cliente HTTP centralizado', () => {

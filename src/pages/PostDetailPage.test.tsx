@@ -14,6 +14,7 @@ const post: PublishedPostDetail = {
   content: 'Primeiro parágrafo.\n\n<b>Texto literal</b>.\n' + 'a'.repeat(400),
   publishedAt: new Date(2026, 10, 18, 12).toISOString(),
   author: { id: 'author', name: 'Maria Silva' },
+  academicSource: null,
 };
 const secondPost = { ...post, id: '019abcde-f000-7000-8000-000000000003', title: 'Outro post' };
 
@@ -103,6 +104,60 @@ describe('publicação individual', () => {
     expect(screen.getByText('18 de noviembre de 2026')).toBeVisible();
     expect(screen.getByRole('heading', { name: post.title })).toBeVisible();
     expect(getPublished).toHaveBeenCalledOnce();
+  });
+
+  it('mostra a referência acadêmica com periódico, DOI e acesso ao trabalho original', async () => {
+    getPublished.mockResolvedValue(
+      response({
+        ...post,
+        academicSource: {
+          title: 'Pesquisa sobre divulgação científica',
+          journal: 'Nature',
+          doi: '10.1038/example.123',
+          url: 'https://publisher.example/article',
+        },
+      }),
+    );
+    renderDetail();
+
+    const source = await screen.findByRole('region', { name: 'Fonte acadêmica original' });
+    expect(within(source).getByText('Pesquisa sobre divulgação científica')).toBeVisible();
+    expect(within(source).getByText('Nature')).toBeVisible();
+    expect(within(source).getByText('10.1038/example.123')).toBeVisible();
+    const sourceLink = within(source).getByRole('link', { name: 'Acessar trabalho original' });
+    expect(sourceLink).toHaveAttribute('href', 'https://publisher.example/article');
+    expect(sourceLink).toHaveAttribute('target', '_blank');
+    expect(sourceLink).toHaveAttribute('rel', 'noreferrer');
+  });
+
+  it('usa o resolvedor DOI quando a URL importada não é HTTP(S)', async () => {
+    getPublished.mockResolvedValue(
+      response({
+        ...post,
+        academicSource: {
+          title: 'Pesquisa original',
+          journal: null,
+          doi: '10.1038/example.123',
+          url: 'javascript:alert(1)',
+        },
+      }),
+    );
+    renderDetail();
+
+    const source = await screen.findByRole('region', { name: 'Fonte acadêmica original' });
+    expect(within(source).queryByText(/Periódico:/)).not.toBeInTheDocument();
+    expect(within(source).getByRole('link', { name: 'Acessar trabalho original' })).toHaveAttribute(
+      'href',
+      'https://doi.org/10.1038/example.123',
+    );
+  });
+
+  it('não exibe referência externa em posts próprios', async () => {
+    getPublished.mockResolvedValue(response({ ...post, academicSource: null }));
+    renderDetail();
+
+    expect(await screen.findByRole('heading', { name: post.title })).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'Fonte acadêmica original' })).toBeNull();
   });
 
   it.each([400, 404])('mostra a mesma indisponibilidade para HTTP %i', async (status) => {

@@ -19,4 +19,12 @@ export interface PublishedPostPage {
 
 export interface PublishedPostDetail extends PublishedPost {
   content: string;
+  academicSource: AcademicSourceReference | null;
+}
+
+export interface AcademicSourceReference {
+  title: string;
+  journal: string | null;
+  doi: string;
+  url: string | null;
 }
