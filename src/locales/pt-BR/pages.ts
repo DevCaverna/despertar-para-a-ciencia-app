@@ -50,6 +50,17 @@ export const pages = {
   academicWorkSelectedIntro:
     'Confira a pesquisa escolhida antes de criar uma publicação assistida.',
   academicWorkGenerationUnavailable: 'A criação assistida de rascunhos ainda não está disponível.',
+  academicWorkGenerateAction: 'Gerar rascunho',
+  academicWorkGenerating: 'Gerando rascunho…',
+  academicWorkGenerateNote:
+    'O conteúdo gerado será salvo como rascunho para revisão humana antes de qualquer publicação.',
+  academicWorkGenerateSuccessTitle: 'Rascunho gerado',
+  academicWorkGenerateSuccessIntro:
+    'O rascunho foi salvo com vínculo ao trabalho original e já pode ser revisado e editado.',
+  academicWorkOpenDraftEditor: 'Abrir no editor de rascunhos',
+  academicWorkAlreadyHasPost: 'Já existe um post vinculado a este trabalho acadêmico.',
+  academicWorkGenerateError:
+    'Não foi possível gerar o rascunho agora. Tente novamente em instantes.',
   feedEyebrow: 'Divulgação científica',
   feedTitle: 'Publicações',
   feedIntro: 'Descubra novos olhares sobre a ciência nas publicações da nossa comunidade.',

@@ -1,9 +1,13 @@
 import type { AxiosInstance, AxiosResponse } from 'axios';
 
-import type { PublishedPostDetail, PublishedPostPage } from '@/models/post.model';
+import type { DraftPost, PublishedPostDetail, PublishedPostPage } from '@/models/post.model';
 
 export class PostService {
   constructor(private readonly api: AxiosInstance) {}
+
+  generateDraftFromWork(externalWorkId: string): Promise<AxiosResponse<DraftPost>> {
+    return this.api.post<DraftPost>('/posts/from-academic-work', { externalWorkId });
+  }
 
   listPublished(
     page: number,
