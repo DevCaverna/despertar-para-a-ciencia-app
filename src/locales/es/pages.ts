@@ -6,12 +6,15 @@ export const pages = {
   noDrafts: 'Aún no tienes borradores.',
   draftUpdatedAt: 'Actualizado el {{date}}',
   draftEditorDescription: 'Guarda tu trabajo y continúa escribiendo después.',
-  draftAcademicSourceLabel: 'Fuente académica original (opcional)',
-  draftAcademicSourceNone: 'Sin fuente asociada',
-  draftAcademicSourceLoadingError:
-    'No se pudieron cargar los trabajos académicos para seleccionar.',
-  draftAcademicSourceSelectedError:
-    'No se pudo cargar la fuente vinculada. Selecciona otra fuente o elimina el vínculo.',
+  draftAcademicSourceLabel: 'Fuente académica original',
+  draftAcademicSourcePlaceholder: 'Buscar por título, DOI, autor o revista',
+  draftAcademicSourceHint: 'Escribe al menos {{count}} caracteres para encontrar un trabajo.',
+  draftAcademicSourceSearching: 'Buscando trabajos académicos…',
+  draftAcademicSourceNoResults: 'No se encontraron trabajos. Prueba otra búsqueda.',
+  draftAcademicSourceSearchError: 'No se pudieron buscar trabajos académicos.',
+  draftAcademicSourceMoreResults: 'Mostrar más resultados',
+  draftAcademicSourceSelected: 'Fuente seleccionada',
+  draftAcademicSourceRemove: 'Eliminar',
   draftSaved: 'Borrador guardado.',
   draftSubmittedForReview: 'Borrador enviado a revisión editorial.',
   submitDraftDescription:

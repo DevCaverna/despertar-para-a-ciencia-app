@@ -8,6 +8,7 @@ vi.mock('@/services/firebase.service', () => ({ auth }));
 
 import { api, ApiProvider } from '@/hooks/useApi';
 import type { PublishedPostDetail, PublishedPostPage } from '@/models/post.model';
+import { AcademicWorkService } from '@/services/academic-work.service';
 import { PostService } from '@/services/post.service';
 
 const detail: PublishedPostDetail = {
@@ -246,6 +247,26 @@ describe('cliente HTTP centralizado', () => {
       data: JSON.stringify({ externalWorkId: workId }),
     });
     expect(adapter.mock.calls[0]?.[0].headers.get('Authorization')).toBe('Bearer fresh-token');
+  });
+
+  it('envia o termo de busca junto à paginação de trabalhos acadêmicos', async () => {
+    render(<ApiProvider>{null}</ApiProvider>);
+    const adapter = vi.fn<AxiosAdapter>(async (config) => ({
+      data: { items: [], page: 1, perPage: 10, hasNextPage: false },
+      status: 200,
+      statusText: 'OK',
+      headers: new AxiosHeaders(),
+      config,
+    }));
+    api.defaults.adapter = adapter;
+
+    await new AcademicWorkService(api).list(1, 10, undefined, 'Ada Lovelace');
+
+    expect(adapter.mock.calls[0]?.[0]).toMatchObject({
+      method: 'get',
+      url: '/academic-works',
+      params: { page: 1, perPage: 10, search: 'Ada Lovelace' },
+    });
   });
 
   it('envia o vínculo acadêmico ao criar rascunhos e omite a fonte quando não foi escolhida', async () => {

@@ -95,8 +95,8 @@ describe('editor de rascunhos', () => {
   });
 
   it('associa um trabalho acadêmico ao criar um rascunho', async () => {
-    vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
-      data: { items: [academicWork], page: 1, perPage: 20, hasNextPage: false },
+    const list = vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
+      data: { items: [academicWork], page: 1, perPage: 10, hasNextPage: false },
     } as never);
     const create = vi
       .spyOn(PostService.prototype, 'createDraft')
@@ -104,15 +104,12 @@ describe('editor de rascunhos', () => {
 
     renderEditor('/drafts/new');
 
-    const source = await screen.findByRole('option', {
-      name: 'Pesquisa original — Revista científica',
-    });
-    fireEvent.change(screen.getByLabelText('Fonte acadêmica original (opcional)'), {
-      target: { value: academicWork.id },
-    });
+    const search = screen.getByRole('combobox', { name: 'Fonte acadêmica original' });
+    fireEvent.change(search, { target: { value: 'Pesquisa' } });
+    expect(await screen.findByRole('option', { name: /Pesquisa original/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('option', { name: /Pesquisa original/ }));
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
     fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
-    expect(source).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
 
     await waitFor(() =>
@@ -122,16 +119,17 @@ describe('editor de rascunhos', () => {
         externalWorkId: academicWork.id,
       }),
     );
+    expect(list).toHaveBeenCalledWith(1, 10, expect.any(AbortSignal), 'Pesquisa');
   });
 
-  it('permite selecionar trabalhos acadêmicos de páginas seguintes', async () => {
+  it('pesquisa pelo autor e mostra mais resultados sem carregar toda a lista', async () => {
     const laterWork = { ...academicWork, id: '019abcde-f000-7000-8000-000000000005' };
     const list = vi.spyOn(AcademicWorkService.prototype, 'list').mockImplementation((page) =>
       Promise.resolve({
         data: {
           items: [page === 1 ? academicWork : laterWork],
           page,
-          perPage: 20,
+          perPage: 10,
           hasNextPage: page === 1,
         },
       } as never),
@@ -142,12 +140,14 @@ describe('editor de rascunhos', () => {
 
     renderEditor('/drafts/new');
 
-    await screen.findByRole('option', { name: 'Pesquisa original — Revista científica' });
-    fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
-    await screen.findByRole('option', { name: 'Pesquisa original — Revista científica' });
-    fireEvent.change(screen.getByLabelText('Fonte acadêmica original (opcional)'), {
-      target: { value: laterWork.id },
+    fireEvent.change(screen.getByRole('combobox', { name: 'Fonte acadêmica original' }), {
+      target: { value: 'Ada' },
     });
+    expect(await screen.findByRole('option', { name: /Pesquisa original/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Mostrar mais resultados' }));
+    expect(await screen.findByRole('option', { name: /Pesquisa original/ })).toBeInTheDocument();
+    await waitFor(() => expect(list).toHaveBeenCalledWith(2, 10, expect.any(AbortSignal), 'Ada'));
+    fireEvent.click(screen.getAllByRole('option', { name: /Pesquisa original/ })[1]);
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
     fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
@@ -159,7 +159,35 @@ describe('editor de rascunhos', () => {
         externalWorkId: laterWork.id,
       }),
     );
-    expect(list).toHaveBeenCalledWith(2, 20, expect.any(AbortSignal));
+  });
+
+  it('seleciona uma fonte usando as setas e Enter', async () => {
+    vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
+      data: { items: [academicWork], page: 1, perPage: 10, hasNextPage: false },
+    } as never);
+    const create = vi
+      .spyOn(PostService.prototype, 'createDraft')
+      .mockResolvedValue({ data: { id: 'draft-id' } } as never);
+
+    renderEditor('/drafts/new');
+
+    const search = screen.getByRole('combobox', { name: 'Fonte acadêmica original' });
+    fireEvent.change(search, { target: { value: 'Ada' } });
+    await screen.findByRole('option', { name: /Pesquisa original/ });
+    fireEvent.keyDown(search, { key: 'ArrowDown' });
+    fireEvent.keyDown(search, { key: 'Enter' });
+    expect(screen.getByText('Fonte selecionada')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
+    fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: academicWork.id,
+      }),
+    );
   });
 
   it('mantém o vínculo do trabalho acadêmico ao enviar o rascunho para revisão', async () => {
@@ -180,7 +208,7 @@ describe('editor de rascunhos', () => {
 
     renderEditor('/drafts/draft-id/edit');
 
-    expect(await screen.findByRole('option', { name: 'Pesquisa original' })).toBeInTheDocument();
+    expect(await screen.findByText('Pesquisa original')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Enviar para revisão' }));
 
     await waitFor(() =>
@@ -209,8 +237,8 @@ describe('editor de rascunhos', () => {
     } as never);
 
     renderEditor('/drafts/draft-id/edit');
-    const select = await screen.findByLabelText('Fonte acadêmica original (opcional)');
-    fireEvent.change(select, { target: { value: '' } });
+    expect(await screen.findByText('Pesquisa original')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Remover' }));
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
 
     await waitFor(() =>

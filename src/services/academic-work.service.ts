@@ -14,8 +14,10 @@ export class AcademicWorkService {
     page: number,
     perPage: number,
     signal?: AbortSignal,
+    search?: string,
   ): Promise<AxiosResponse<AcademicWorkPage>> {
-    return this.api.get<AcademicWorkPage>('/academic-works', { params: { page, perPage }, signal });
+    const params = search ? { page, perPage, search } : { page, perPage };
+    return this.api.get<AcademicWorkPage>('/academic-works', { params, signal });
   }
 
   get(id: string, signal?: AbortSignal): Promise<AxiosResponse<AcademicWork>> {

@@ -6,12 +6,15 @@ export const pages = {
   noDrafts: 'Você ainda não tem rascunhos.',
   draftUpdatedAt: 'Atualizado em {{date}}',
   draftEditorDescription: 'Salve seu trabalho e continue a escrever depois.',
-  draftAcademicSourceLabel: 'Fonte acadêmica original (opcional)',
-  draftAcademicSourceNone: 'Nenhuma fonte associada',
-  draftAcademicSourceLoadingError:
-    'Não foi possível carregar os trabalhos acadêmicos para seleção.',
-  draftAcademicSourceSelectedError:
-    'Não foi possível carregar a fonte vinculada. Selecione outra fonte ou remova o vínculo.',
+  draftAcademicSourceLabel: 'Fonte acadêmica original',
+  draftAcademicSourcePlaceholder: 'Buscar por título, DOI, autor ou periódico',
+  draftAcademicSourceHint: 'Digite pelo menos {{count}} caracteres para localizar um trabalho.',
+  draftAcademicSourceSearching: 'Buscando trabalhos acadêmicos…',
+  draftAcademicSourceNoResults: 'Nenhum trabalho encontrado. Tente outro termo.',
+  draftAcademicSourceSearchError: 'Não foi possível buscar trabalhos acadêmicos.',
+  draftAcademicSourceMoreResults: 'Mostrar mais resultados',
+  draftAcademicSourceSelected: 'Fonte selecionada',
+  draftAcademicSourceRemove: 'Remover',
   draftSaved: 'Rascunho salvo.',
   draftSubmittedForReview: 'Rascunho enviado para revisão editorial.',
   submitDraftDescription:
