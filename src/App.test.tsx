@@ -33,6 +33,7 @@ const guest: ReturnType<typeof useSession> = {
   status: 'unauthenticated',
   profileStatus: 'none',
   editorAccess: 'denied',
+  isAdmin: false,
   profileError: null,
   loadProfile: vi.fn().mockResolvedValue(null),
   logout: vi.fn().mockResolvedValue(undefined),
@@ -229,6 +230,9 @@ describe('rotas públicas e sessão', () => {
       await screen.findByRole('heading', { name: academicWork.title }, { timeout: 5000 }),
     ).toBeVisible();
     expect(screen.getByRole('link', { name: 'Trabalhos' })).toHaveAttribute('aria-current', 'page');
+    expect(
+      screen.queryByRole('button', { name: 'Importar últimos 7 dias' }),
+    ).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('link', { name: /A scientific article/ }));
     expect(
       await screen.findByRole('heading', { level: 1, name: academicWork.title }, { timeout: 5000 }),
@@ -245,6 +249,118 @@ describe('rotas públicas e sessão', () => {
     expect(screen.getByLabelText('URL')).toHaveTextContent(
       `/academic-works/${academicWork.id}/generate`,
     );
+  });
+
+  it('importa o intervalo dos periódicos predefinidos e continua só onde há cursor', async () => {
+    vi.mocked(useSession).mockReturnValue({
+      ...guest,
+      user,
+      status: 'authenticated',
+      profileStatus: 'ready',
+      editorAccess: 'allowed',
+      isAdmin: true,
+    });
+    const list = vi
+      .spyOn(AcademicWorkService.prototype, 'list')
+      .mockResolvedValueOnce({
+        data: { items: [] as AcademicWork[], page: 2, perPage: 20, hasNextPage: false },
+      } as AxiosResponse<AcademicWorkPage>)
+      .mockResolvedValue({
+        data: { items: [academicWork], page: 1, perPage: 20, hasNextPage: false },
+      } as AxiosResponse<AcademicWorkPage>);
+    const sync = vi
+      .spyOn(AcademicWorkService.prototype, 'sync')
+      .mockResolvedValueOnce({
+        data: { found: 2, imported: 1, ignored: 1, nextCursor: 'next-crossref-page' },
+      } as Awaited<ReturnType<AcademicWorkService['sync']>>)
+      .mockResolvedValueOnce({
+        data: { found: 1, imported: 1, ignored: 0 },
+      } as Awaited<ReturnType<AcademicWorkService['sync']>>)
+      .mockResolvedValueOnce({
+        data: { found: 0, imported: 0, ignored: 0 },
+      } as Awaited<ReturnType<AcademicWorkService['sync']>>);
+    const interaction = userEvent.setup();
+
+    renderApp('/academic-works?page=2');
+    fireEvent.change(await screen.findByLabelText('Data inicial de publicação'), {
+      target: { value: '2025-01-01' },
+    });
+    fireEvent.change(screen.getByLabelText('Data final de publicação'), {
+      target: { value: '2025-01-31' },
+    });
+    await interaction.click(screen.getByLabelText('Somente trabalhos com resumo'));
+    await interaction.click(screen.getByRole('button', { name: 'Importar intervalo selecionado' }));
+
+    const filters = {
+      issn: '1932-6203',
+      name: 'PLOS ONE',
+      fromDate: '2025-01-01',
+      untilDate: '2025-01-31',
+      requireAbstract: true,
+    };
+    expect(sync).toHaveBeenNthCalledWith(1, filters, expect.any(AbortSignal));
+    expect(sync).toHaveBeenNthCalledWith(
+      2,
+      { ...filters, issn: '0028-0836', name: 'Nature' },
+      expect.any(AbortSignal),
+    );
+    expect(await screen.findByText(/2 encontrados, 1 importados/)).toBeVisible();
+    expect(await screen.findByRole('heading', { name: academicWork.title })).toBeVisible();
+    expect(screen.getByLabelText('URL')).toHaveTextContent(/^\/academic-works$/);
+    expect(list).toHaveBeenLastCalledWith(1, 20, expect.any(AbortSignal));
+
+    await interaction.click(screen.getByRole('button', { name: 'Continuar importação' }));
+    expect(sync).toHaveBeenNthCalledWith(
+      3,
+      { ...filters, cursor: 'next-crossref-page' },
+      expect.any(AbortSignal),
+    );
+    expect(await screen.findByText(/0 encontrados, 0 importados/)).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Continuar importação' })).not.toBeInTheDocument();
+  });
+
+  it('importa os últimos sete dias sem preencher campos e repete apenas o periódico que falhou', async () => {
+    vi.mocked(useSession).mockReturnValue({
+      ...guest,
+      user,
+      status: 'authenticated',
+      profileStatus: 'ready',
+      editorAccess: 'allowed',
+      isAdmin: true,
+    });
+    vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
+      data: { items: [academicWork], page: 1, perPage: 20, hasNextPage: false },
+    } as AxiosResponse<AcademicWorkPage>);
+    const sync = vi
+      .spyOn(AcademicWorkService.prototype, 'sync')
+      .mockRejectedValueOnce(new Error('Crossref'))
+      .mockResolvedValue({
+        data: { found: 1, imported: 1, ignored: 0 },
+      } as Awaited<ReturnType<AcademicWorkService['sync']>>);
+    vi.setSystemTime(new Date(2026, 11, 3, 12));
+    try {
+      renderApp('/academic-works');
+      await userEvent.click(await screen.findByRole('button', { name: 'Importar últimos 7 dias' }));
+      const dates = {
+        fromDate: '2026-11-27',
+        untilDate: '2026-12-03',
+        requireAbstract: false,
+      };
+      const plos = { ...dates, issn: '1932-6203', name: 'PLOS ONE' };
+      expect(sync).toHaveBeenNthCalledWith(1, plos, expect.any(AbortSignal));
+      expect(sync).toHaveBeenNthCalledWith(
+        2,
+        { ...dates, issn: '0028-0836', name: 'Nature' },
+        expect.any(AbortSignal),
+      );
+      expect(await screen.findByRole('alert')).toHaveTextContent('PLOS ONE');
+      await userEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+      expect(sync).toHaveBeenNthCalledWith(3, plos, expect.any(AbortSignal));
+      expect(await screen.findByText(/PLOS ONE \(neste lote\)/)).toBeVisible();
+      expect(sync).toHaveBeenCalledTimes(3);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('restringe a consulta a perfis editoriais', async () => {

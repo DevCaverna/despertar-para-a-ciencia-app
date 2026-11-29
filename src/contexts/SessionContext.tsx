@@ -26,6 +26,7 @@ interface SessionContextValue {
   profileStatus: ProfileStatus;
   profileError: unknown;
   editorAccess: EditorAccess;
+  isAdmin: boolean;
   loadProfile: () => Promise<UserProfile | null>;
   logout: () => Promise<void>;
 }
@@ -43,6 +44,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [profileStatus, setProfileStatus] = useState<ProfileStatus>('none');
   const [profileError, setProfileError] = useState<unknown>(null);
   const [editorAccess, setEditorAccess] = useState<EditorAccess>('denied');
+  const [isAdmin, setIsAdmin] = useState(false);
   const profileRequestId = useRef(0);
 
   const loadProfile = useCallback(async () => {
@@ -51,6 +53,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setProfileStatus('loading');
     setProfileError(null);
     setEditorAccess('checking');
+    setIsAdmin(false);
     try {
       const { data: current } = await userService.getProfile();
       if (requestId !== profileRequestId.current || uid !== auth?.currentUser?.uid) return null;
@@ -61,6 +64,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
           const token = await auth?.currentUser?.getIdTokenResult(true);
           if (requestId !== profileRequestId.current || uid !== auth?.currentUser?.uid) return null;
           const roles = token?.claims.roles;
+          setIsAdmin(Array.isArray(roles) && roles.includes('ADMIN'));
           setEditorAccess(
             Array.isArray(roles) &&
               roles.some((role) => role === 'COLLABORATOR' || role === 'ADMIN')
@@ -98,6 +102,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setProfile(null);
       setProfileError(null);
       setEditorAccess(firebaseUser ? 'checking' : 'denied');
+      setIsAdmin(false);
       if (firebaseUser) {
         setStatus('authenticated');
         await loadProfile();
@@ -116,6 +121,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     setProfileError(null);
     setProfileStatus('none');
     setEditorAccess('denied');
+    setIsAdmin(false);
     setStatus('unauthenticated');
   }, []);
 
@@ -127,10 +133,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       profileStatus,
       profileError,
       editorAccess,
+      isAdmin,
       loadProfile,
       logout,
     }),
-    [user, profile, status, profileStatus, profileError, editorAccess, loadProfile, logout],
+    [
+      user,
+      profile,
+      status,
+      profileStatus,
+      profileError,
+      editorAccess,
+      isAdmin,
+      loadProfile,
+      logout,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;

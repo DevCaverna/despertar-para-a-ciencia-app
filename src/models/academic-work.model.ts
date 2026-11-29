@@ -22,3 +22,19 @@ export interface AcademicWorkPage {
   perPage: number;
   hasNextPage: boolean;
 }
+
+export interface AcademicWorkSyncRequest {
+  issn: string;
+  name: string;
+  fromDate?: string;
+  untilDate?: string;
+  requireAbstract: boolean;
+  cursor?: string;
+}
+
+export interface AcademicWorkSyncResult {
+  found: number;
+  imported: number;
+  ignored: number;
+  nextCursor?: string;
+}

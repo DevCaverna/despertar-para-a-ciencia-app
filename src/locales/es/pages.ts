@@ -32,6 +32,20 @@ export const pages = {
   academicWorksIntro:
     'Explora los trabajos importados y elige una investigación para crear una publicación asistida.',
   academicWorksListTitle: 'Trabajos disponibles',
+  academicImportTitle: 'Importación de Crossref',
+  academicImportJournals: 'Revistas incluidas: {{journals}}.',
+  academicImportFromDate: 'Fecha inicial de publicación',
+  academicImportUntilDate: 'Fecha final de publicación',
+  academicImportRequireAbstract: 'Solo trabajos con resumen',
+  academicImportWeek: 'Importar últimos 7 días',
+  academicImportRange: 'Importar intervalo seleccionado',
+  academicImportContinue: 'Continuar importación',
+  academicImportLoading: 'Importando trabajos de Crossref…',
+  academicImportInvalidDates:
+    'Indica ambas fechas. La fecha inicial no puede ser posterior a la final.',
+  academicImportError: '{{journal}}: no se pudo completar la importación. Inténtalo de nuevo.',
+  academicImportResult:
+    '{{journal}} (en este lote): {{found}} encontrados, {{imported}} importados y {{ignored}} omitidos por DOI duplicado.',
   academicWorksLoading: 'Cargando trabajos académicos…',
   academicWorksError:
     'No se pudieron cargar los trabajos. Comprueba tu conexión e inténtalo de nuevo.',

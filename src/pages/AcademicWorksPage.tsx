@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 
+import { AcademicWorkImport } from '@/components/AcademicWorkImport';
+import { useSession } from '@/contexts/SessionContext';
 import { useApi } from '@/hooks/useApi';
 import type { AcademicWorkPage } from '@/models/academic-work.model';
 import { AcademicWorkService } from '@/services/academic-work.service';
@@ -21,6 +23,7 @@ export function AcademicWorksPage() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const api = useApi();
+  const { isAdmin, user } = useSession();
   const values = params.getAll('page');
   const rawPage = values[0];
   const parsed = Number(rawPage);
@@ -77,6 +80,16 @@ export function AcademicWorksPage() {
             {t('academicWorksIntro')}
           </p>
         </header>
+        {isAdmin && (
+          <AcademicWorkImport
+            key={user?.uid}
+            onImported={() => {
+              previousPage.current = 1;
+              setParams({}, { replace: true });
+              setAttempt((value) => value + 1);
+            }}
+          />
+        )}
         <section className="mt-6 sm:mt-8" aria-labelledby="academic-works-heading">
           <h2
             id="academic-works-heading"
