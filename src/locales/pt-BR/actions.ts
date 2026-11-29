@@ -1,5 +1,6 @@
 export const actions = {
   createDraft: 'Criar rascunho',
+  createDraftFromWork: 'Gerar com IA',
   editDraft: 'Editar rascunho',
   saveDraft: 'Salvar rascunho',
   submitDraft: 'Enviar para revisão',

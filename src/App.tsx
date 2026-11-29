@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
+import { Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router';
 
 import { LoadingState } from '@/components/LoadingState';
 import { RouteStatus } from '@/components/RouteStatus';
@@ -18,11 +18,16 @@ const AcademicWorkDetailPage = lazy(() =>
     default: module.AcademicWorkDetailPage,
   })),
 );
-const AcademicWorkGenerationPage = lazy(() =>
-  import('@/pages/AcademicWorkGenerationPage').then((module) => ({
-    default: module.AcademicWorkGenerationPage,
-  })),
-);
+
+function AcademicWorkGenerateRedirect() {
+  const { id } = useParams();
+  return (
+    <Navigate
+      to={id ? `/academic-works/${encodeURIComponent(id)}` : '/academic-works'}
+      replace
+    />
+  );
+}
 
 const DashboardPage = lazy(() =>
   import('@/pages/DashboardPage').then((module) => ({ default: module.DashboardPage })),
@@ -115,7 +120,10 @@ export default function App() {
             <Route element={<EditorRoute />}>
               <Route path="/academic-works" element={<AcademicWorksPage />} />
               <Route path="/academic-works/:id" element={<AcademicWorkDetailPage />} />
-              <Route path="/academic-works/:id/generate" element={<AcademicWorkGenerationPage />} />
+              <Route
+                path="/academic-works/:id/generate"
+                element={<AcademicWorkGenerateRedirect />}
+              />
             </Route>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/login" element={<AuthPage mode="login" />} />

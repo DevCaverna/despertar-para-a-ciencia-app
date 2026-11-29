@@ -225,6 +225,22 @@ describe('rotas públicas e sessão', () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: academicWork,
     } as AxiosResponse<AcademicWork>);
+    const draft = {
+      id: '019abcde-f000-7000-8000-000000000010',
+      authorId: 'test-user',
+      externalWorkId: academicWork.id,
+      title: 'Rascunho gerado',
+      content: 'Conteúdo gerado.',
+      status: 'DRAFT' as const,
+      rejectionReason: null,
+      publishedAt: null,
+      createdAt: '2026-11-28T14:00:00.000Z',
+      updatedAt: '2026-11-28T14:00:00.000Z',
+    };
+    const generate = vi.spyOn(PostService.prototype, 'generateDraftFromWork').mockResolvedValue({
+      data: draft,
+    } as never);
+    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({ data: draft } as never);
     renderApp('/academic-works');
     expect(
       await screen.findByRole('heading', { name: academicWork.title }, { timeout: 5000 }),
@@ -238,17 +254,28 @@ describe('rotas públicas e sessão', () => {
       await screen.findByRole('heading', { level: 1, name: academicWork.title }, { timeout: 5000 }),
     ).toBeVisible();
     expect(screen.getByText(academicWork.abstract!)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Selecionar trabalho' })).toHaveAttribute(
-      'href',
-      `/academic-works/${academicWork.id}/generate`,
-    );
-    await userEvent.click(screen.getByRole('link', { name: 'Selecionar trabalho' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Gerar rascunho' }));
+    await waitFor(() => expect(generate).toHaveBeenCalledWith(academicWork.id));
+    expect(await screen.findByDisplayValue(draft.title, {}, { timeout: 5000 })).toBeVisible();
+    expect(screen.getByLabelText('URL')).toHaveTextContent(`/drafts/${draft.id}/edit`);
+  });
+
+  it('redireciona a rota legada /academic-works/:id/generate para o detalhe do trabalho', async () => {
+    vi.mocked(useSession).mockReturnValue({
+      ...guest,
+      user,
+      status: 'authenticated',
+      profileStatus: 'ready',
+      editorAccess: 'allowed',
+    });
+    vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
+      data: academicWork,
+    } as AxiosResponse<AcademicWork>);
+    renderApp(`/academic-works/${academicWork.id}/generate`);
     expect(
-      await screen.findByRole('heading', { name: 'Trabalho selecionado' }, { timeout: 5000 }),
+      await screen.findByRole('heading', { level: 1, name: academicWork.title }, { timeout: 5000 }),
     ).toBeVisible();
-    expect(screen.getByLabelText('URL')).toHaveTextContent(
-      `/academic-works/${academicWork.id}/generate`,
-    );
+    expect(screen.getByLabelText('URL')).toHaveTextContent(`/academic-works/${academicWork.id}`);
   });
 
   it('importa o intervalo dos periódicos predefinidos e continua só onde há cursor', async () => {

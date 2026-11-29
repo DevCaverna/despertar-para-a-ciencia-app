@@ -16,6 +16,8 @@ export const pages = {
   draftAcademicSourceSelected: 'Fuente seleccionada',
   draftAcademicSourceRemove: 'Eliminar',
   draftSaved: 'Borrador guardado.',
+  draftGeneratedNotice:
+    'Borrador generado por IA. Revisa el texto antes de enviarlo a revisión editorial.',
   draftSubmittedForReview: 'Borrador enviado a revisión editorial.',
   submitDraftDescription:
     'Después del envío, el borrador queda bloqueado para edición mientras espera la revisión.',

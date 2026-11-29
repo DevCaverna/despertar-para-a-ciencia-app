@@ -1,5 +1,6 @@
 export const actions = {
   createDraft: 'Create draft',
+  createDraftFromWork: 'Generate with AI',
   editDraft: 'Edit draft',
   saveDraft: 'Save draft',
   submitDraft: 'Submit for review',

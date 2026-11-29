@@ -2,7 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 
 import { FormMessage } from '@/components/FormMessage';
 import { LoadingState } from '@/components/LoadingState';
@@ -20,9 +20,13 @@ export function DraftEditorPage() {
 
 function DraftEditorForm({ id }: { id: string | undefined }) {
   const { t } = useTranslation();
+  const location = useLocation();
   const navigate = useNavigate();
   const api = useApi();
   const posts = useMemo(() => new PostService(api), [api]);
+  const generatedFromWork = Boolean(
+    (location.state as { generatedFromWork?: unknown } | null)?.generatedFromWork,
+  );
   const [loading, setLoading] = useState(Boolean(id));
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -122,6 +126,9 @@ function DraftEditorForm({ id }: { id: string | undefined }) {
       </h1>
       <p className="mb-8 text-ink-secondary">{t('draftEditorDescription')}</p>
       {error && <FormMessage>{error}</FormMessage>}
+      {!submitted && generatedFromWork && !success && !error && !loadFailed && (
+        <FormMessage kind="success">{t('draftGeneratedNotice')}</FormMessage>
+      )}
       {success && <FormMessage kind="success">{success}</FormMessage>}
       {submitted && (
         <div className="grid justify-items-start gap-4">

@@ -16,6 +16,8 @@ export const pages = {
   draftAcademicSourceSelected: 'Selected source',
   draftAcademicSourceRemove: 'Remove',
   draftSaved: 'Draft saved.',
+  draftGeneratedNotice:
+    'AI-generated draft. Review the text before submitting for editorial review.',
   draftSubmittedForReview: 'Draft submitted for editorial review.',
   submitDraftDescription:
     'After submission, the draft is locked for editing while it awaits review.',

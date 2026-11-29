@@ -277,4 +277,25 @@ describe('editor de rascunhos', () => {
     expect(await screen.findByText('Falha')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Salvar rascunho' })).not.toBeInTheDocument();
   });
+
+  it('exibe aviso de revisão quando o editor é aberto após geração por IA', async () => {
+    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
+      data: { title: 'Gerado', content: 'Corpo gerado', externalWorkId: null },
+    } as never);
+    render(
+      <MemoryRouter
+        initialEntries={[{ pathname: '/drafts/draft-id/edit', state: { generatedFromWork: true } }]}
+      >
+        <Routes>
+          <Route path="/drafts/:id/edit" element={<DraftEditorPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    expect(await screen.findByDisplayValue('Gerado')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
+      ),
+    ).toBeInTheDocument();
+  });
 });

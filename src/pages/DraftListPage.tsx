@@ -58,9 +58,14 @@ function DraftPage({ page }: { page: number }) {
           </h1>
           <p className="mt-2 text-ink-secondary">{t('myDraftsDescription')}</p>
         </div>
-        <Link className="button button--primary" to="/drafts/new">
-          {t('createDraft')}
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link className="button button--primary" to="/drafts/new">
+            {t('createDraft')}
+          </Link>
+          <Link className="button button--secondary" to="/academic-works">
+            {t('createDraftFromWork')}
+          </Link>
+        </div>
       </div>
       {error && <FormMessage>{error}</FormMessage>}
       {!error && drafts.length === 0 && (
