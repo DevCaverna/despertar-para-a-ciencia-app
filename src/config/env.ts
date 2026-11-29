@@ -1,5 +1,19 @@
 const DEFAULT_TEST_API_URL = 'http://localhost:3000';
 
+type RuntimeConfig = {
+  VITE_API_URL: string;
+  VITE_FIREBASE_API_KEY: string;
+  VITE_FIREBASE_AUTH_DOMAIN: string;
+  VITE_FIREBASE_PROJECT_ID: string;
+  VITE_FIREBASE_APP_ID: string;
+};
+
+export const runtimeConfig = (
+  globalThis as typeof globalThis & {
+    despertarConfig?: RuntimeConfig;
+  }
+).despertarConfig;
+
 export interface FirebaseEnvInput {
   apiKey?: string;
   authDomain?: string;

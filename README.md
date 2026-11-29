@@ -39,6 +39,12 @@ Para o fluxo ponta a ponta:
 
 Sem `VITE_FIREBASE_AUTH_EMULATOR_URL`, o SDK utiliza o serviço Firebase configurado. Não configure o Emulator apontando para um projeto de produção.
 
+## Deploy na VPS
+
+Execute **Deploy Snapshot** a partir de `main` e selecione o ref e o Environment de destino. O job empacota uma imagem OCI, transfere-a por SSH e valida um contêiner candidato antes de substituir o ativo com Podman rootless. Se o ativo novo falhar na prontidão, o script restaura o contêiner anterior com sua configuração original.
+
+No GitHub Environment, configure `DEPLOY_HOST`, `DEPLOY_USER`, `DEPLOY_SSH_KEY` e `DEPLOY_KNOWN_HOSTS` como secrets (`DEPLOY_PORT` é opcional, padrão `22`). Configure também as cinco variáveis públicas da [configuração do app](.env.example), sem o emulador, e `PORT` (padrão `4400` em `development`). O servidor precisa de Podman rootless, `flock` e `timeout`. O Traefik aponta para `127.0.0.1:$PORT`. Os valores `VITE_*` do Environment são servidos em `/config.js` no início do contêiner.
+
 ## Fluxos implementados
 
 - Cadastro por nome, e-mail e senha, solicitação do código temporário por API, verificação e criação/reconciliação do perfil.

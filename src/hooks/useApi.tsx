@@ -2,12 +2,12 @@ import type { AxiosInstance, InternalAxiosRequestConfig } from 'axios';
 import axios from 'axios';
 import { createContext, useContext, useLayoutEffect, type ReactNode } from 'react';
 
-import { resolveApiBaseUrl } from '@/config/env';
+import { resolveApiBaseUrl, runtimeConfig } from '@/config/env';
 import { i18n } from '@/locales';
 import { auth } from '@/services/firebase.service';
 
 export const api = axios.create({
-  baseURL: resolveApiBaseUrl(import.meta.env.VITE_API_URL, {
+  baseURL: resolveApiBaseUrl(runtimeConfig?.VITE_API_URL ?? import.meta.env.VITE_API_URL, {
     allowTestFallback: import.meta.env.MODE === 'test',
   }),
   timeout: 15_000,
