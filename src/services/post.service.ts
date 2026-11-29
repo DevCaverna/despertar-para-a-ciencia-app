@@ -29,6 +29,10 @@ export class PostService {
     return this.api.patch<DraftPost>(`/posts/${encodeURIComponent(id)}`, payload);
   }
 
+  async submitDraft(id: string): Promise<void> {
+    await this.api.post(`/posts/drafts/${encodeURIComponent(id)}/submit`);
+  }
+
   generateDraftFromWork(externalWorkId: string): Promise<AxiosResponse<DraftPost>> {
     return this.api.post<DraftPost>('/posts/from-academic-work', { externalWorkId });
   }

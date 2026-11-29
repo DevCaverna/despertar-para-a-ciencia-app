@@ -2,6 +2,8 @@ export const actions = {
   createDraft: 'Criar rascunho',
   editDraft: 'Editar rascunho',
   saveDraft: 'Salvar rascunho',
+  submitDraft: 'Enviar para revisão',
+  submittingDraft: 'Enviando para revisão…',
   savingDraft: 'Salvando…',
   backToDrafts: 'Voltar aos rascunhos',
   loadingDrafts: 'Carregando rascunhos…',

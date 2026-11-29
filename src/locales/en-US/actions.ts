@@ -2,6 +2,8 @@ export const actions = {
   createDraft: 'Create draft',
   editDraft: 'Edit draft',
   saveDraft: 'Save draft',
+  submitDraft: 'Submit for review',
+  submittingDraft: 'Submitting for review…',
   savingDraft: 'Saving…',
   backToDrafts: 'Back to drafts',
   loadingDrafts: 'Loading drafts…',

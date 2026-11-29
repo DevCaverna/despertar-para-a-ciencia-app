@@ -2,6 +2,8 @@ export const actions = {
   createDraft: 'Crear borrador',
   editDraft: 'Editar borrador',
   saveDraft: 'Guardar borrador',
+  submitDraft: 'Enviar a revisión',
+  submittingDraft: 'Enviando a revisión…',
   savingDraft: 'Guardando…',
   backToDrafts: 'Volver a borradores',
   loadingDrafts: 'Cargando borradores…',

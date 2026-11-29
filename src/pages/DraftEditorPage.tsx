@@ -25,6 +25,7 @@ function DraftEditorForm({ id }: { id: string | undefined }) {
   const [loading, setLoading] = useState(Boolean(id));
   const [loadFailed, setLoadFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const {
@@ -79,6 +80,22 @@ function DraftEditorForm({ id }: { id: string | undefined }) {
     }
   }
 
+  async function submitForReview(values: DraftValues) {
+    if (!id) return;
+    setBusy(true);
+    setError('');
+    setSuccess('');
+    try {
+      await posts.updateDraft(id, values);
+      await posts.submitDraft(id);
+      setSubmitted(true);
+    } catch (reason) {
+      setError(extractAxiosErrorMessage(reason, 'draft'));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (loading) return <LoadingState label={t('loadingDraft')} />;
 
   return (
@@ -95,7 +112,15 @@ function DraftEditorForm({ id }: { id: string | undefined }) {
       <p className="mb-8 text-ink-secondary">{t('draftEditorDescription')}</p>
       {error && <FormMessage>{error}</FormMessage>}
       {success && <FormMessage kind="success">{success}</FormMessage>}
-      {!loadFailed && (
+      {submitted && (
+        <div className="grid justify-items-start gap-4">
+          <FormMessage kind="success">{t('draftSubmittedForReview')}</FormMessage>
+          <Link className="button" to="/drafts">
+            {t('backToDrafts')}
+          </Link>
+        </div>
+      )}
+      {!loadFailed && !submitted && (
         <form
           className="mt-4 grid gap-5 rounded-xl border border-line bg-surface p-6"
           onSubmit={handleSubmit(save)}
@@ -131,11 +156,22 @@ function DraftEditorForm({ id }: { id: string | undefined }) {
               </span>
             )}
           </div>
-          <div>
-            <button className="button button--primary" type="submit" disabled={busy}>
+          <div className="flex flex-wrap items-center gap-3">
+            <button className="button" type="submit" disabled={busy}>
               {busy ? t('savingDraft') : t('saveDraft')}
             </button>
+            {id && (
+              <button
+                className="button button--primary"
+                type="button"
+                disabled={busy}
+                onClick={handleSubmit(submitForReview)}
+              >
+                {busy ? t('submittingDraft') : t('submitDraft')}
+              </button>
+            )}
           </div>
+          {id && <p className="text-sm text-ink-secondary">{t('submitDraftDescription')}</p>}
         </form>
       )}
     </section>

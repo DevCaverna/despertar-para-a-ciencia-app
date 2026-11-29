@@ -7,6 +7,9 @@ export const pages = {
   draftUpdatedAt: 'Atualizado em {{date}}',
   draftEditorDescription: 'Salve seu trabalho e continue a escrever depois.',
   draftSaved: 'Rascunho salvo.',
+  draftSubmittedForReview: 'Rascunho enviado para revisão editorial.',
+  submitDraftDescription:
+    'Depois do envio, o rascunho fica bloqueado para edição enquanto aguarda a revisão.',
   draftAccessDenied: 'Acesso aos rascunhos indisponível',
   draftAccessDeniedMessage:
     'Somente colaboradores e administradores podem criar e editar rascunhos.',

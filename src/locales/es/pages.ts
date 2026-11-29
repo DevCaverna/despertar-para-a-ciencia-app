@@ -7,6 +7,9 @@ export const pages = {
   draftUpdatedAt: 'Actualizado el {{date}}',
   draftEditorDescription: 'Guarda tu trabajo y continúa escribiendo después.',
   draftSaved: 'Borrador guardado.',
+  draftSubmittedForReview: 'Borrador enviado a revisión editorial.',
+  submitDraftDescription:
+    'Después del envío, el borrador queda bloqueado para edición mientras espera la revisión.',
   draftAccessDenied: 'Acceso a borradores no disponible',
   draftAccessDeniedMessage:
     'Solo colaboradores y administradores pueden crear y editar borradores.',

@@ -7,6 +7,9 @@ export const pages = {
   draftUpdatedAt: 'Updated on {{date}}',
   draftEditorDescription: 'Save your work and continue writing later.',
   draftSaved: 'Draft saved.',
+  draftSubmittedForReview: 'Draft submitted for editorial review.',
+  submitDraftDescription:
+    'After submission, the draft is locked for editing while it awaits review.',
   draftAccessDenied: 'Draft access unavailable',
   draftAccessDeniedMessage: 'Only collaborators and administrators can create and edit drafts.',
   appName: 'Awakening to Science',
