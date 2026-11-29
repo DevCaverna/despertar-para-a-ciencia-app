@@ -1,13 +1,38 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { Link, MemoryRouter, Route, Routes } from 'react-router';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import type { AcademicWork } from '@/models/academic-work.model';
 import { DraftEditorPage } from '@/pages/DraftEditorPage';
+import { AcademicWorkService } from '@/services/academic-work.service';
 import { PostService } from '@/services/post.service';
+
+const academicWork: AcademicWork = {
+  id: '019abcde-f000-7000-8000-000000000003',
+  doi: '10.1234/example',
+  title: 'Pesquisa original',
+  authors: ['Ada Lovelace'],
+  abstract: 'Resumo da pesquisa.',
+  publicationDate: '2026-09',
+  journal: 'Revista científica',
+  url: 'https://example.org/article',
+  source: {
+    id: '019abcde-f000-7000-8000-000000000004',
+    name: 'Revista científica',
+    issn: '12345678',
+  },
+};
 
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+});
+
+beforeEach(() => {
+  vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
+    data: { items: [], page: 1, perPage: 20, hasNextPage: false },
+  } as never);
+  vi.spyOn(AcademicWorkService.prototype, 'get').mockRejectedValue(new Error('Não encontrado'));
 });
 
 function renderEditor(path: string) {
@@ -60,7 +85,141 @@ describe('editor de rascunhos', () => {
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
     fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
-    await waitFor(() => expect(create).toHaveBeenCalledWith({ title: 'Título', content: 'Corpo' }));
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: null,
+      }),
+    );
+  });
+
+  it('associa um trabalho acadêmico ao criar um rascunho', async () => {
+    vi.spyOn(AcademicWorkService.prototype, 'list').mockResolvedValue({
+      data: { items: [academicWork], page: 1, perPage: 20, hasNextPage: false },
+    } as never);
+    const create = vi
+      .spyOn(PostService.prototype, 'createDraft')
+      .mockResolvedValue({ data: { id: 'draft-id' } } as never);
+
+    renderEditor('/drafts/new');
+
+    const source = await screen.findByRole('option', {
+      name: 'Pesquisa original — Revista científica',
+    });
+    fireEvent.change(screen.getByLabelText('Fonte acadêmica original (opcional)'), {
+      target: { value: academicWork.id },
+    });
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
+    fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
+    expect(source).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: academicWork.id,
+      }),
+    );
+  });
+
+  it('permite selecionar trabalhos acadêmicos de páginas seguintes', async () => {
+    const laterWork = { ...academicWork, id: '019abcde-f000-7000-8000-000000000005' };
+    const list = vi.spyOn(AcademicWorkService.prototype, 'list').mockImplementation((page) =>
+      Promise.resolve({
+        data: {
+          items: [page === 1 ? academicWork : laterWork],
+          page,
+          perPage: 20,
+          hasNextPage: page === 1,
+        },
+      } as never),
+    );
+    const create = vi
+      .spyOn(PostService.prototype, 'createDraft')
+      .mockResolvedValue({ data: { id: 'draft-id' } } as never);
+
+    renderEditor('/drafts/new');
+
+    await screen.findByRole('option', { name: 'Pesquisa original — Revista científica' });
+    fireEvent.click(screen.getByRole('button', { name: 'Próxima' }));
+    await screen.findByRole('option', { name: 'Pesquisa original — Revista científica' });
+    fireEvent.change(screen.getByLabelText('Fonte acadêmica original (opcional)'), {
+      target: { value: laterWork.id },
+    });
+    fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Título' } });
+    fireEvent.change(screen.getByLabelText('Corpo do post'), { target: { value: 'Corpo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+
+    await waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: laterWork.id,
+      }),
+    );
+    expect(list).toHaveBeenCalledWith(2, 20, expect.any(AbortSignal));
+  });
+
+  it('mantém o vínculo do trabalho acadêmico ao enviar o rascunho para revisão', async () => {
+    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
+      data: {
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: academicWork.id,
+      },
+    } as never);
+    vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
+      data: academicWork,
+    } as never);
+    const update = vi.spyOn(PostService.prototype, 'updateDraft').mockResolvedValue({
+      data: { title: 'Título', content: 'Corpo', externalWorkId: academicWork.id },
+    } as never);
+    const submit = vi.spyOn(PostService.prototype, 'submitDraft').mockResolvedValue();
+
+    renderEditor('/drafts/draft-id/edit');
+
+    expect(await screen.findByRole('option', { name: 'Pesquisa original' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Enviar para revisão' }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith('draft-id', {
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: academicWork.id,
+      }),
+    );
+    expect(submit).toHaveBeenCalledWith('draft-id');
+  });
+
+  it('permite remover o vínculo acadêmico de um rascunho existente', async () => {
+    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
+      data: {
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: academicWork.id,
+      },
+    } as never);
+    vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
+      data: academicWork,
+    } as never);
+    const update = vi.spyOn(PostService.prototype, 'updateDraft').mockResolvedValue({
+      data: { title: 'Título', content: 'Corpo', externalWorkId: null },
+    } as never);
+
+    renderEditor('/drafts/draft-id/edit');
+    const select = await screen.findByLabelText('Fonte acadêmica original (opcional)');
+    fireEvent.change(select, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+
+    await waitFor(() =>
+      expect(update).toHaveBeenCalledWith('draft-id', {
+        title: 'Título',
+        content: 'Corpo',
+        externalWorkId: null,
+      }),
+    );
   });
 
   it('carrega e salva um rascunho existente', async () => {
@@ -75,7 +234,11 @@ describe('editor de rascunhos', () => {
     fireEvent.change(screen.getByLabelText('Título'), { target: { value: 'Atualizado' } });
     fireEvent.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
     await waitFor(() =>
-      expect(update).toHaveBeenCalledWith('draft-id', { title: 'Atualizado', content: 'Texto' }),
+      expect(update).toHaveBeenCalledWith('draft-id', {
+        title: 'Atualizado',
+        content: 'Texto',
+        externalWorkId: null,
+      }),
     );
     expect(await screen.findByText('Rascunho salvo.')).toBeInTheDocument();
   });

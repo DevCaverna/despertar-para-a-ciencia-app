@@ -22,7 +22,11 @@ export class PostService {
   }
 
   createDraft(payload: DraftValues): Promise<AxiosResponse<DraftPost>> {
-    return this.api.post<DraftPost>('/posts', payload);
+    const { externalWorkId, ...draft } = payload;
+    return this.api.post<DraftPost>(
+      '/posts',
+      externalWorkId ? { ...draft, externalWorkId } : draft,
+    );
   }
 
   updateDraft(id: string, payload: DraftValues): Promise<AxiosResponse<DraftPost>> {

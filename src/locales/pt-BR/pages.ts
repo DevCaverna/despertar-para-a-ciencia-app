@@ -6,6 +6,12 @@ export const pages = {
   noDrafts: 'Você ainda não tem rascunhos.',
   draftUpdatedAt: 'Atualizado em {{date}}',
   draftEditorDescription: 'Salve seu trabalho e continue a escrever depois.',
+  draftAcademicSourceLabel: 'Fonte acadêmica original (opcional)',
+  draftAcademicSourceNone: 'Nenhuma fonte associada',
+  draftAcademicSourceLoadingError:
+    'Não foi possível carregar os trabalhos acadêmicos para seleção.',
+  draftAcademicSourceSelectedError:
+    'Não foi possível carregar a fonte vinculada. Selecione outra fonte ou remova o vínculo.',
   draftSaved: 'Rascunho salvo.',
   draftSubmittedForReview: 'Rascunho enviado para revisão editorial.',
   submitDraftDescription:

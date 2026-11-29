@@ -247,4 +247,35 @@ describe('cliente HTTP centralizado', () => {
     });
     expect(adapter.mock.calls[0]?.[0].headers.get('Authorization')).toBe('Bearer fresh-token');
   });
+
+  it('envia o vínculo acadêmico ao criar rascunhos e omite a fonte quando não foi escolhida', async () => {
+    render(<ApiProvider>{null}</ApiProvider>);
+    const adapter = vi.fn<AxiosAdapter>(async (config) => ({
+      data: {},
+      status: 201,
+      statusText: 'Created',
+      headers: new AxiosHeaders(),
+      config,
+    }));
+    api.defaults.adapter = adapter;
+    const posts = new PostService(api);
+
+    await posts.createDraft({ title: 'Sem fonte', content: 'Texto', externalWorkId: null });
+    await posts.createDraft({
+      title: 'Com fonte',
+      content: 'Texto',
+      externalWorkId: '019abcde-f000-7000-8000-000000000003',
+    });
+
+    expect(adapter.mock.calls[0]?.[0].data).toBe(
+      JSON.stringify({ title: 'Sem fonte', content: 'Texto' }),
+    );
+    expect(adapter.mock.calls[1]?.[0].data).toBe(
+      JSON.stringify({
+        title: 'Com fonte',
+        content: 'Texto',
+        externalWorkId: '019abcde-f000-7000-8000-000000000003',
+      }),
+    );
+  });
 });

@@ -6,6 +6,11 @@ export const pages = {
   noDrafts: 'You have no drafts yet.',
   draftUpdatedAt: 'Updated on {{date}}',
   draftEditorDescription: 'Save your work and continue writing later.',
+  draftAcademicSourceLabel: 'Original academic source (optional)',
+  draftAcademicSourceNone: 'No source linked',
+  draftAcademicSourceLoadingError: 'Could not load academic works for selection.',
+  draftAcademicSourceSelectedError:
+    'Could not load the linked source. Select another source or remove the link.',
   draftSaved: 'Draft saved.',
   draftSubmittedForReview: 'Draft submitted for editorial review.',
   submitDraftDescription:
