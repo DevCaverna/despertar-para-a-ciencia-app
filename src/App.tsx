@@ -22,10 +22,7 @@ const AcademicWorkDetailPage = lazy(() =>
 function AcademicWorkGenerateRedirect() {
   const { id } = useParams();
   return (
-    <Navigate
-      to={id ? `/academic-works/${encodeURIComponent(id)}` : '/academic-works'}
-      replace
-    />
+    <Navigate to={id ? `/academic-works/${encodeURIComponent(id)}` : '/academic-works'} replace />
   );
 }
 
