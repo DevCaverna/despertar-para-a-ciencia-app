@@ -16,6 +16,8 @@ export const pages = {
   draftAcademicSourceSelected: 'Fonte selecionada',
   draftAcademicSourceRemove: 'Remover',
   draftSaved: 'Rascunho salvo.',
+  draftGeneratedNotice:
+    'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
   draftSubmittedForReview: 'Rascunho enviado para revisão editorial.',
   submitDraftDescription:
     'Depois do envio, o rascunho fica bloqueado para edição enquanto aguarda a revisão.',

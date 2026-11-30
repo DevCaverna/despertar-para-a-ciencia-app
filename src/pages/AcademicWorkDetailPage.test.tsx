@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { AcademicWork } from '@/models/academic-work.model';
 import type { DraftPost } from '@/models/post.model';
-import { AcademicWorkGenerationPage } from '@/pages/AcademicWorkGenerationPage';
+import { AcademicWorkDetailPage } from '@/pages/AcademicWorkDetailPage';
+import { DraftEditorPage } from '@/pages/DraftEditorPage';
 import { AcademicWorkService } from '@/services/academic-work.service';
 import { PostService } from '@/services/post.service';
 
@@ -39,43 +40,46 @@ const generatedDraft: DraftPost = {
   updatedAt: '2026-11-28T14:00:00.000Z',
 };
 
-function renderGeneration(path = `/academic-works/${workWithAbstract.id}/generate`) {
+function renderDetail(path = `/academic-works/${workWithAbstract.id}`) {
   return render(
     <MemoryRouter initialEntries={[path]}>
       <Routes>
-        <Route path="/academic-works/:id/generate" element={<AcademicWorkGenerationPage />} />
+        <Route path="/academic-works/:id" element={<AcademicWorkDetailPage />} />
+        <Route path="/drafts/:id/edit" element={<DraftEditorPage />} />
       </Routes>
     </MemoryRouter>,
   );
 }
 
-describe('AcademicWorkGenerationPage', () => {
+describe('AcademicWorkDetailPage', () => {
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();
   });
 
-  it('gera rascunho em DRAFT a partir do trabalho e exibe link para edição', async () => {
+  it('gera rascunho direto no detalhe e abre o editor com o aviso da IA', async () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: workWithAbstract,
     } as AxiosResponse<AcademicWork>);
     const generate = vi.spyOn(PostService.prototype, 'generateDraftFromWork').mockResolvedValue({
       data: generatedDraft,
     } as AxiosResponse<DraftPost>);
+    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
+      data: generatedDraft,
+    } as AxiosResponse<DraftPost>);
 
-    renderGeneration();
+    renderDetail();
 
     const button = await screen.findByRole('button', { name: 'Gerar rascunho' });
     await userEvent.click(button);
 
     await waitFor(() => expect(generate).toHaveBeenCalledWith(workWithAbstract.id));
-    expect(await screen.findByRole('status')).toHaveTextContent('Rascunho gerado');
-    expect(screen.getByRole('heading', { name: generatedDraft.title })).toBeVisible();
-    expect(screen.getByText(generatedDraft.content)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Abrir no editor de rascunhos' })).toHaveAttribute(
-      'href',
-      `/drafts/${generatedDraft.id}/edit`,
-    );
+    expect(await screen.findByDisplayValue(generatedDraft.title)).toBeVisible();
+    expect(
+      screen.getByText(
+        'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
+      ),
+    ).toBeVisible();
   });
 
   it('não permite iniciar geração quando o trabalho não possui resumo', async () => {
@@ -84,16 +88,16 @@ describe('AcademicWorkGenerationPage', () => {
     } as AxiosResponse<AcademicWork>);
     const generate = vi.spyOn(PostService.prototype, 'generateDraftFromWork');
 
-    renderGeneration();
+    renderDetail();
 
     expect(
       await screen.findByText('É necessário um resumo para iniciar a geração assistida.'),
     ).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Gerar rascunho' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Gerar rascunho' })).toBeNull();
     expect(generate).not.toHaveBeenCalled();
   });
 
-  it('exibe mensagens de conflito (409) e indisponibilidade (503) preservando a tentativa', async () => {
+  it('exibe mensagens de conflito (409) e indisponibilidade (503) preservando o detalhe', async () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: workWithAbstract,
     } as AxiosResponse<AcademicWork>);
@@ -102,7 +106,7 @@ describe('AcademicWorkGenerationPage', () => {
         new AxiosError('Conflict', undefined, undefined, undefined, {
           status: 409,
           statusText: 'Conflict',
-          headers: new AxiosHeaders(),
+          headers: {},
           config: { headers: new AxiosHeaders() },
           data: {},
         }),
@@ -111,40 +115,23 @@ describe('AcademicWorkGenerationPage', () => {
         new AxiosError('Service Unavailable', undefined, undefined, undefined, {
           status: 503,
           statusText: 'Service Unavailable',
-          headers: new AxiosHeaders(),
+          headers: {},
           config: { headers: new AxiosHeaders() },
           data: {},
         }),
       );
 
-    renderGeneration();
+    renderDetail();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Gerar rascunho' }));
+    const button = await screen.findByRole('button', { name: 'Gerar rascunho' });
+    await userEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Já existe um post vinculado a este trabalho acadêmico.',
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Gerar rascunho' }));
+    await userEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível gerar o rascunho agora. Tente novamente em instantes.',
     );
-  });
-
-  it('exibe estado de indisponível quando o trabalho retorna 404', async () => {
-    vi.spyOn(AcademicWorkService.prototype, 'get').mockRejectedValue(
-      new AxiosError('Not Found', undefined, undefined, undefined, {
-        status: 404,
-        statusText: 'Not Found',
-        headers: new AxiosHeaders(),
-        config: { headers: new AxiosHeaders() },
-        data: {},
-      }),
-    );
-
-    renderGeneration();
-
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Trabalho não encontrado' }),
-    ).toBeVisible();
   });
 });
