@@ -1,6 +1,6 @@
 export const actions = {
   createDraft: 'Crear borrador',
-  createDraftFromWork: 'Generar con IA',
+  exploreAcademicWorks: 'Explorar trabajos',
   editDraft: 'Editar borrador',
   saveDraft: 'Guardar borrador',
   submitDraft: 'Enviar a revisión',

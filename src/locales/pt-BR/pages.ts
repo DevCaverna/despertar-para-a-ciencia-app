@@ -16,8 +16,6 @@ export const pages = {
   draftAcademicSourceSelected: 'Fonte selecionada',
   draftAcademicSourceRemove: 'Remover',
   draftSaved: 'Rascunho salvo.',
-  draftGeneratedNotice:
-    'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
   draftSubmittedForReview: 'Rascunho enviado para revisão editorial.',
   submitDraftDescription:
     'Depois do envio, o rascunho fica bloqueado para edição enquanto aguarda a revisão.',
@@ -44,7 +42,7 @@ export const pages = {
   academicWorksEyebrow: 'Curadoria científica',
   academicWorksTitle: 'Trabalhos acadêmicos',
   academicWorksIntro:
-    'Explore os trabalhos importados e escolha uma pesquisa para criar uma publicação assistida.',
+    'Explore os trabalhos importados e escolha uma pesquisa para consultar o resumo auxiliar e escrever sua publicação.',
   academicWorksListTitle: 'Trabalhos disponíveis',
   academicImportTitle: 'Importação da Crossref',
   academicImportJournals: 'Periódicos incluídos: {{journals}}.',
@@ -80,26 +78,24 @@ export const pages = {
   academicWorkOpenDoi: 'Abrir DOI',
   academicWorkDoi: 'DOI: {{doi}}',
   academicWorkOpenSource: 'Abrir na fonte',
-  academicWorkSelectTitle: 'Criar publicação',
-  academicWorkSelectIntro: 'Use este trabalho como ponto de partida para um rascunho assistido.',
-  academicWorkSelectionRequiresAbstract: 'É necessário um resumo para iniciar a geração assistida.',
-  academicWorkSelect: 'Selecionar trabalho',
-  academicWorkBackToDetail: 'Voltar ao trabalho',
-  academicWorkSelectedTitle: 'Trabalho selecionado',
-  academicWorkSelectedIntro:
-    'Confira a pesquisa escolhida antes de criar uma publicação assistida.',
-  academicWorkGenerationUnavailable: 'A criação assistida de rascunhos ainda não está disponível.',
-  academicWorkGenerateAction: 'Gerar rascunho',
-  academicWorkGenerating: 'Gerando rascunho…',
-  academicWorkGenerateNote:
-    'O conteúdo gerado será salvo como rascunho para revisão humana antes de qualquer publicação.',
-  academicWorkGenerateSuccessTitle: 'Rascunho gerado',
-  academicWorkGenerateSuccessIntro:
-    'O rascunho foi salvo com vínculo ao trabalho original e já pode ser revisado e editado.',
-  academicWorkOpenDraftEditor: 'Abrir no editor de rascunhos',
-  academicWorkAlreadyHasPost: 'Já existe um post vinculado a este trabalho acadêmico.',
-  academicWorkGenerateError:
-    'Não foi possível gerar o rascunho agora. Tente novamente em instantes.',
+  academicWorkSummaryTitle: 'Resumo auxiliar com IA',
+  academicWorkSummaryIntro:
+    'Gere um resumo e pontos-chave para auxiliar sua leitura e compreensão deste trabalho.',
+  academicWorkSummaryNote:
+    'Apenas para apoio: este resumo é gerado por IA para consulta e nunca cria nem preenche uma postagem automaticamente.',
+  academicWorkSummaryRequiresAbstract:
+    'É necessário um resumo (abstract) no trabalho para gerar o resumo auxiliar com IA.',
+  academicWorkSummaryAction: 'Gerar resumo auxiliar com IA',
+  academicWorkSummaryRegenerateAction: 'Gerar novo resumo auxiliar',
+  academicWorkSummaryGenerating: 'Gerando resumo auxiliar…',
+  academicWorkSummaryError:
+    'Não foi possível gerar o resumo auxiliar agora. Tente novamente em instantes.',
+  academicWorkSummaryHeading: 'Resumo explicativo',
+  academicWorkSummaryKeyPoints: 'Pontos-chave',
+  academicWorkWriteDraftTitle: 'Escrever rascunho autoral',
+  academicWorkWriteDraftIntro:
+    'Crie um rascunho em branco vinculado a este trabalho acadêmico para redigir sua divulgação científica.',
+  academicWorkWriteDraftAction: 'Escrever rascunho sobre este trabalho',
   feedEyebrow: 'Divulgação científica',
   feedTitle: 'Publicações',
   feedIntro: 'Descubra novos olhares sobre a ciência nas publicações da nossa comunidade.',

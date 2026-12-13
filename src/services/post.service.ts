@@ -37,10 +37,6 @@ export class PostService {
     await this.api.post(`/posts/drafts/${encodeURIComponent(id)}/submit`);
   }
 
-  generateDraftFromWork(externalWorkId: string): Promise<AxiosResponse<DraftPost>> {
-    return this.api.post<DraftPost>('/posts/from-academic-work', { externalWorkId });
-  }
-
   listPublished(
     page: number,
     perPage: number,

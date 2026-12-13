@@ -38,3 +38,9 @@ export interface AcademicWorkSyncResult {
   ignored: number;
   nextCursor?: string;
 }
+
+export interface AcademicWorkSummary {
+  externalWorkId: string;
+  summary: string;
+  keyPoints: string[];
+}

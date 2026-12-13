@@ -63,7 +63,7 @@ function DraftPage({ page }: { page: number }) {
             {t('createDraft')}
           </Link>
           <Link className="button button--secondary" to="/academic-works">
-            {t('createDraftFromWork')}
+            {t('exploreAcademicWorks')}
           </Link>
         </div>
       </div>

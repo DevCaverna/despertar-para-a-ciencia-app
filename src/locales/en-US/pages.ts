@@ -16,8 +16,6 @@ export const pages = {
   draftAcademicSourceSelected: 'Selected source',
   draftAcademicSourceRemove: 'Remove',
   draftSaved: 'Draft saved.',
-  draftGeneratedNotice:
-    'AI-generated draft. Review the text before submitting for editorial review.',
   draftSubmittedForReview: 'Draft submitted for editorial review.',
   submitDraftDescription:
     'After submission, the draft is locked for editing while it awaits review.',
@@ -43,7 +41,7 @@ export const pages = {
   academicWorksEyebrow: 'Science curation',
   academicWorksTitle: 'Academic works',
   academicWorksIntro:
-    'Explore imported works and choose research to create an assisted publication.',
+    'Explore imported works and choose research to consult the auxiliary summary and write your publication.',
   academicWorksListTitle: 'Available works',
   academicImportTitle: 'Crossref import',
   academicImportJournals: 'Included journals: {{journals}}.',
@@ -77,25 +75,24 @@ export const pages = {
   academicWorkOpenDoi: 'Open DOI',
   academicWorkDoi: 'DOI: {{doi}}',
   academicWorkOpenSource: 'Open source page',
-  academicWorkSelectTitle: 'Create a publication',
-  academicWorkSelectIntro: 'Use this work as the starting point for an assisted draft.',
-  academicWorkSelectionRequiresAbstract: 'An abstract is required to start assisted generation.',
-  academicWorkSelect: 'Select work',
-  academicWorkBackToDetail: 'Back to work',
-  academicWorkSelectedTitle: 'Work selected',
-  academicWorkSelectedIntro:
-    'Review the research you chose before creating an assisted publication.',
-  academicWorkGenerationUnavailable: 'Assisted draft creation is not available yet.',
-  academicWorkGenerateAction: 'Generate draft',
-  academicWorkGenerating: 'Generating draft…',
-  academicWorkGenerateNote:
-    'The generated content will be saved as a draft for human review before publication.',
-  academicWorkGenerateSuccessTitle: 'Draft generated',
-  academicWorkGenerateSuccessIntro:
-    'The draft was saved linked to the original work and is ready for review and editing.',
-  academicWorkOpenDraftEditor: 'Open in draft editor',
-  academicWorkAlreadyHasPost: 'A post linked to this academic work already exists.',
-  academicWorkGenerateError: 'Could not generate the draft right now. Please try again shortly.',
+  academicWorkSummaryTitle: 'Auxiliary AI summary',
+  academicWorkSummaryIntro:
+    'Generate a summary and key points to support your reading and understanding of this work.',
+  academicWorkSummaryNote:
+    'For support only: this AI summary is strictly for reference and never creates or fills a post automatically.',
+  academicWorkSummaryRequiresAbstract:
+    'An abstract is required on the academic work to generate an auxiliary AI summary.',
+  academicWorkSummaryAction: 'Generate auxiliary AI summary',
+  academicWorkSummaryRegenerateAction: 'Generate new auxiliary summary',
+  academicWorkSummaryGenerating: 'Generating auxiliary summary…',
+  academicWorkSummaryError:
+    'Could not generate the auxiliary summary right now. Please try again shortly.',
+  academicWorkSummaryHeading: 'Explanatory summary',
+  academicWorkSummaryKeyPoints: 'Key points',
+  academicWorkWriteDraftTitle: 'Write authorial draft',
+  academicWorkWriteDraftIntro:
+    'Start a blank draft linked to this academic work to write your science communication piece.',
+  academicWorkWriteDraftAction: 'Write draft about this work',
   feedEyebrow: 'Science communication',
   feedTitle: 'Publications',
   feedIntro: 'Discover new perspectives on science in posts from our community.',
