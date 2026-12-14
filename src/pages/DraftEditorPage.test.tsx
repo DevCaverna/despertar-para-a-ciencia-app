@@ -278,24 +278,32 @@ describe('editor de rascunhos', () => {
     expect(screen.queryByRole('button', { name: 'Salvar rascunho' })).not.toBeInTheDocument();
   });
 
-  it('exibe aviso de revisão quando o editor é aberto após geração por IA', async () => {
-    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
-      data: { title: 'Gerado', content: 'Corpo gerado', externalWorkId: null },
+  it('pré-vincula a fonte acadêmica via query mantendo título e conteúdo vazios e permite consultar resumo auxiliar somente leitura', async () => {
+    vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
+      data: academicWork,
     } as never);
-    render(
-      <MemoryRouter
-        initialEntries={[{ pathname: '/drafts/draft-id/edit', state: { generatedFromWork: true } }]}
-      >
-        <Routes>
-          <Route path="/drafts/:id/edit" element={<DraftEditorPage />} />
-        </Routes>
-      </MemoryRouter>,
-    );
-    expect(await screen.findByDisplayValue('Gerado')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
-      ),
-    ).toBeInTheDocument();
+    const generateSummary = vi
+      .spyOn(AcademicWorkService.prototype, 'generateSummary')
+      .mockResolvedValue({
+        data: {
+          externalWorkId: academicWork.id,
+          summary: 'Resumo de apoio para o colaborador.',
+          keyPoints: ['Ponto-chave de apoio'],
+        },
+      } as never);
+
+    renderEditor(`/drafts/new?externalWorkId=${academicWork.id}`);
+
+    expect(await screen.findByText('Pesquisa original')).toBeInTheDocument();
+    expect(screen.getByLabelText('Título')).toHaveValue('');
+    expect(screen.getByLabelText('Corpo do post')).toHaveValue('');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Gerar resumo auxiliar com IA' }));
+
+    expect(await screen.findByText('Resumo de apoio para o colaborador.')).toBeInTheDocument();
+    expect(screen.getByText('Ponto-chave de apoio')).toBeInTheDocument();
+    expect(generateSummary).toHaveBeenCalledWith(academicWork.id, expect.any(AbortSignal));
+    expect(screen.getByLabelText('Título')).toHaveValue('');
+    expect(screen.getByLabelText('Corpo do post')).toHaveValue('');
   });
 });

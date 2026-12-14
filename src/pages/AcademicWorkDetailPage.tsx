@@ -1,15 +1,13 @@
 import { isAxiosError } from 'axios';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 
-import { FormMessage } from '@/components/FormMessage';
+import { AcademicWorkAiSummary } from '@/components/AcademicWorkAiSummary';
 import { useApi } from '@/hooks/useApi';
-import type { AcademicWork } from '@/models/academic-work.model';
+import type { AcademicWork, AcademicWorkSummary } from '@/models/academic-work.model';
 import { AcademicWorkService } from '@/services/academic-work.service';
-import { PostService } from '@/services/post.service';
 import { formatPublicationDate, safeAcademicUrl } from '@/utils/academic-work';
-import { extractAxiosErrorMessage } from '@/utils/extract-axios-error-message.util';
 
 const uuidV7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -21,7 +19,6 @@ export function AcademicWorkDetailPage() {
 function AcademicWorkReader({ id }: { id?: string }) {
   const { t, i18n } = useTranslation();
   const { state } = useLocation();
-  const navigate = useNavigate();
   const page = (state as { page?: unknown } | null)?.page;
   const back =
     typeof page === 'number' && Number.isSafeInteger(page) && page > 1
@@ -34,8 +31,7 @@ function AcademicWorkReader({ id }: { id?: string }) {
     work?: AcademicWork;
     error?: 'unavailable' | 'error';
   }>();
-  const [generating, setGenerating] = useState(false);
-  const [generateError, setGenerateError] = useState('');
+  const [aiSummary, setAiSummary] = useState<AcademicWorkSummary | null>(null);
   const validId = id && uuidV7.test(id) ? id : null;
   const current = settled?.attempt === attempt ? settled : undefined;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -74,35 +70,6 @@ function AcademicWorkReader({ id }: { id?: string }) {
   useEffect(() => {
     if (status !== 'loading') heading.current?.focus();
   }, [status]);
-
-  async function handleGenerate() {
-    if (generating || !work) return;
-    setGenerating(true);
-    setGenerateError('');
-    try {
-      const { data } = await new PostService(api).generateDraftFromWork(work.id);
-      navigate(`/drafts/${encodeURIComponent(data.id)}/edit`, {
-        state: { generatedFromWork: true },
-      });
-    } catch (reason: unknown) {
-      if (isAxiosError(reason)) {
-        const apiMessage = (reason.response?.data as { message?: unknown } | undefined)?.message;
-        if (typeof apiMessage === 'string' && apiMessage.trim()) {
-          setGenerateError(extractAxiosErrorMessage(reason));
-        } else if (reason.response?.status === 409) {
-          setGenerateError(t('academicWorkAlreadyHasPost'));
-        } else if (reason.response?.status === 422) {
-          setGenerateError(t('academicWorkSelectionRequiresAbstract'));
-        } else {
-          setGenerateError(t('academicWorkGenerateError'));
-        }
-      } else {
-        setGenerateError(extractAxiosErrorMessage(reason));
-      }
-    } finally {
-      setGenerating(false);
-    }
-  }
 
   return (
     <div className="mx-auto max-w-[75ch] px-4 pt-5 pb-10 sm:px-6 sm:pt-8 md:pb-16">
@@ -191,32 +158,30 @@ function AcademicWorkReader({ id }: { id?: string }) {
               </a>
             )}
           </div>
-          <div className="mt-8 rounded-xl border border-line bg-surface p-5 sm:p-6">
-            <h2 className="text-xl">{t('academicWorkSelectTitle')}</h2>
-            <p className="mt-2 text-sm text-ink-secondary">
-              {work.abstract
-                ? t('academicWorkSelectIntro')
-                : t('academicWorkSelectionRequiresAbstract')}
-            </p>
-            {work.abstract && (
-              <>
-                <p className="mt-2 text-sm text-ink-secondary">{t('academicWorkGenerateNote')}</p>
-                {generateError && (
-                  <div className="mt-4">
-                    <FormMessage>{generateError}</FormMessage>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  className="button button--primary mt-5"
-                  disabled={generating}
-                  onClick={() => void handleGenerate()}
-                >
-                  {generating ? t('academicWorkGenerating') : t('academicWorkGenerateAction')}
-                </button>
-              </>
-            )}
+          <div className="mt-8">
+            <AcademicWorkAiSummary
+              workId={work.id}
+              hasAbstract={Boolean(work.abstract?.trim())}
+              summary={aiSummary}
+              onSummaryGenerated={setAiSummary}
+            />
           </div>
+          <section
+            aria-labelledby="write-draft-heading"
+            className="mt-6 rounded-xl border border-line bg-surface p-5 sm:p-6"
+          >
+            <h2 id="write-draft-heading" className="text-xl">
+              {t('academicWorkWriteDraftTitle')}
+            </h2>
+            <p className="mt-2 text-sm text-ink-secondary">{t('academicWorkWriteDraftIntro')}</p>
+            <Link
+              to={`/drafts/new?externalWorkId=${encodeURIComponent(work.id)}`}
+              state={aiSummary && aiSummary.externalWorkId === work.id ? { aiSummary } : undefined}
+              className="button button--primary mt-5"
+            >
+              {t('academicWorkWriteDraftAction')}
+            </Link>
+          </section>
         </article>
       )}
     </div>

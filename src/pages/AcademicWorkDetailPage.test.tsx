@@ -4,12 +4,10 @@ import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import type { AcademicWork } from '@/models/academic-work.model';
-import type { DraftPost } from '@/models/post.model';
+import type { AcademicWork, AcademicWorkSummary } from '@/models/academic-work.model';
 import { AcademicWorkDetailPage } from '@/pages/AcademicWorkDetailPage';
 import { DraftEditorPage } from '@/pages/DraftEditorPage';
 import { AcademicWorkService } from '@/services/academic-work.service';
-import { PostService } from '@/services/post.service';
 
 const workWithAbstract: AcademicWork = {
   id: '019abcde-f000-7000-8000-000000000003',
@@ -27,17 +25,10 @@ const workWithAbstract: AcademicWork = {
   },
 };
 
-const generatedDraft: DraftPost = {
-  id: '019abcde-f000-7000-8000-000000000010',
-  authorId: '019abcde-f000-7000-8000-000000000001',
+const auxiliarySummary: AcademicWorkSummary = {
   externalWorkId: workWithAbstract.id,
-  title: 'Descobertas sobre ciência',
-  content: 'Texto inicial do rascunho gerado.',
-  status: 'DRAFT',
-  rejectionReason: null,
-  publishedAt: null,
-  createdAt: '2026-11-28T14:00:00.000Z',
-  updatedAt: '2026-11-28T14:00:00.000Z',
+  summary: 'Resumo explicativo de apoio sobre o artigo.',
+  keyPoints: ['Primeiro ponto-chave do estudo', 'Segundo ponto observado no resumo'],
 };
 
 function renderDetail(path = `/academic-works/${workWithAbstract.id}`) {
@@ -45,7 +36,7 @@ function renderDetail(path = `/academic-works/${workWithAbstract.id}`) {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/academic-works/:id" element={<AcademicWorkDetailPage />} />
-        <Route path="/drafts/:id/edit" element={<DraftEditorPage />} />
+        <Route path="/drafts/new" element={<DraftEditorPage />} />
       </Routes>
     </MemoryRouter>,
   );
@@ -57,55 +48,90 @@ describe('AcademicWorkDetailPage', () => {
     vi.restoreAllMocks();
   });
 
-  it('gera rascunho direto no detalhe e abre o editor com o aviso da IA', async () => {
+  it('gera resumo auxiliar com IA na própria página sem criar ou preencher um post', async () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: workWithAbstract,
     } as AxiosResponse<AcademicWork>);
-    const generate = vi.spyOn(PostService.prototype, 'generateDraftFromWork').mockResolvedValue({
-      data: generatedDraft,
-    } as AxiosResponse<DraftPost>);
-    vi.spyOn(PostService.prototype, 'getDraft').mockResolvedValue({
-      data: generatedDraft,
-    } as AxiosResponse<DraftPost>);
+    const generateSummary = vi
+      .spyOn(AcademicWorkService.prototype, 'generateSummary')
+      .mockResolvedValue({
+        data: auxiliarySummary,
+      } as AxiosResponse<AcademicWorkSummary>);
 
     renderDetail();
 
-    const button = await screen.findByRole('button', { name: 'Gerar rascunho' });
+    const button = await screen.findByRole('button', { name: 'Gerar resumo auxiliar com IA' });
     await userEvent.click(button);
 
-    await waitFor(() => expect(generate).toHaveBeenCalledWith(workWithAbstract.id));
-    expect(await screen.findByDisplayValue(generatedDraft.title)).toBeVisible();
+    await waitFor(() =>
+      expect(generateSummary).toHaveBeenCalledWith(workWithAbstract.id, expect.any(AbortSignal)),
+    );
+    expect(await screen.findByText(auxiliarySummary.summary)).toBeVisible();
+    expect(screen.getByText('Primeiro ponto-chave do estudo')).toBeVisible();
+    expect(screen.getByText('Segundo ponto observado no resumo')).toBeVisible();
     expect(
       screen.getByText(
-        'Rascunho gerado por IA. Revise o texto antes de enviar para revisão editorial.',
+        'Apenas para apoio: este resumo é gerado por IA para consulta e nunca cria nem preenche uma postagem automaticamente.',
       ),
     ).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: workWithAbstract.title })).toBeVisible();
   });
 
-  it('não permite iniciar geração quando o trabalho não possui resumo', async () => {
+  it('abre um rascunho em branco vinculado ao trabalho e exibe o resumo auxiliar apenas para leitura', async () => {
+    vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
+      data: workWithAbstract,
+    } as AxiosResponse<AcademicWork>);
+    vi.spyOn(AcademicWorkService.prototype, 'generateSummary').mockResolvedValue({
+      data: auxiliarySummary,
+    } as AxiosResponse<AcademicWorkSummary>);
+
+    renderDetail();
+
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Gerar resumo auxiliar com IA' }),
+    );
+    expect(await screen.findByText(auxiliarySummary.summary)).toBeVisible();
+
+    await userEvent.click(
+      screen.getByRole('link', { name: 'Escrever rascunho sobre este trabalho' }),
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Criar rascunho' })).toBeVisible();
+    expect(screen.getByLabelText('Título')).toHaveValue('');
+    expect(screen.getByLabelText('Corpo do post')).toHaveValue('');
+    expect(screen.getByText(workWithAbstract.title)).toBeVisible();
+    expect(screen.getByText(auxiliarySummary.summary)).toBeVisible();
+  });
+
+  it('não permite gerar resumo auxiliar quando o trabalho não possui resumo', async () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: { ...workWithAbstract, abstract: null },
     } as AxiosResponse<AcademicWork>);
-    const generate = vi.spyOn(PostService.prototype, 'generateDraftFromWork');
+    const generateSummary = vi.spyOn(AcademicWorkService.prototype, 'generateSummary');
 
     renderDetail();
 
     expect(
-      await screen.findByText('É necessário um resumo para iniciar a geração assistida.'),
+      await screen.findByText(
+        'É necessário um resumo (abstract) no trabalho para gerar o resumo auxiliar com IA.',
+      ),
     ).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Gerar rascunho' })).toBeNull();
-    expect(generate).not.toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: 'Gerar resumo auxiliar com IA' })).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Escrever rascunho sobre este trabalho' }),
+    ).toBeVisible();
+    expect(generateSummary).not.toHaveBeenCalled();
   });
 
-  it('exibe mensagens de conflito (409) e indisponibilidade (503) preservando o detalhe', async () => {
+  it('exibe mensagens de erro (422 e 503) preservando o detalhe do trabalho', async () => {
     vi.spyOn(AcademicWorkService.prototype, 'get').mockResolvedValue({
       data: workWithAbstract,
     } as AxiosResponse<AcademicWork>);
-    vi.spyOn(PostService.prototype, 'generateDraftFromWork')
+    vi.spyOn(AcademicWorkService.prototype, 'generateSummary')
       .mockRejectedValueOnce(
-        new AxiosError('Conflict', undefined, undefined, undefined, {
-          status: 409,
-          statusText: 'Conflict',
+        new AxiosError('Unprocessable Entity', undefined, undefined, undefined, {
+          status: 422,
+          statusText: 'Unprocessable Entity',
           headers: {},
           config: { headers: new AxiosHeaders() },
           data: {},
@@ -123,15 +149,15 @@ describe('AcademicWorkDetailPage', () => {
 
     renderDetail();
 
-    const button = await screen.findByRole('button', { name: 'Gerar rascunho' });
+    const button = await screen.findByRole('button', { name: 'Gerar resumo auxiliar com IA' });
     await userEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Já existe um post vinculado a este trabalho acadêmico.',
+      'É necessário um resumo (abstract) no trabalho para gerar o resumo auxiliar com IA.',
     );
 
     await userEvent.click(button);
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Não foi possível gerar o rascunho agora. Tente novamente em instantes.',
+      'Não foi possível gerar o resumo auxiliar agora. Tente novamente em instantes.',
     );
   });
 });

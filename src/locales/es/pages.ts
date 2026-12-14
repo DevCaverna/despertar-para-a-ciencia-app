@@ -16,8 +16,6 @@ export const pages = {
   draftAcademicSourceSelected: 'Fuente seleccionada',
   draftAcademicSourceRemove: 'Eliminar',
   draftSaved: 'Borrador guardado.',
-  draftGeneratedNotice:
-    'Borrador generado por IA. Revisa el texto antes de enviarlo a revisión editorial.',
   draftSubmittedForReview: 'Borrador enviado a revisión editorial.',
   submitDraftDescription:
     'Después del envío, el borrador queda bloqueado para edición mientras espera la revisión.',
@@ -44,7 +42,7 @@ export const pages = {
   academicWorksEyebrow: 'Curaduría científica',
   academicWorksTitle: 'Trabajos académicos',
   academicWorksIntro:
-    'Explora los trabajos importados y elige una investigación para crear una publicación asistida.',
+    'Explora los trabajos importados y elige una investigación para consultar el resumen auxiliar y escribir tu publicación.',
   academicWorksListTitle: 'Trabajos disponibles',
   academicImportTitle: 'Importación de Crossref',
   academicImportJournals: 'Revistas incluidas: {{journals}}.',
@@ -80,27 +78,24 @@ export const pages = {
   academicWorkOpenDoi: 'Abrir DOI',
   academicWorkDoi: 'DOI: {{doi}}',
   academicWorkOpenSource: 'Abrir en la fuente',
-  academicWorkSelectTitle: 'Crear publicación',
-  academicWorkSelectIntro: 'Usa este trabajo como punto de partida para un borrador asistido.',
-  academicWorkSelectionRequiresAbstract:
-    'Se necesita un resumen para iniciar la generación asistida.',
-  academicWorkSelect: 'Seleccionar trabajo',
-  academicWorkBackToDetail: 'Volver al trabajo',
-  academicWorkSelectedTitle: 'Trabajo seleccionado',
-  academicWorkSelectedIntro:
-    'Revisa la investigación elegida antes de crear una publicación asistida.',
-  academicWorkGenerationUnavailable: 'La creación asistida de borradores aún no está disponible.',
-  academicWorkGenerateAction: 'Generar borrador',
-  academicWorkGenerating: 'Generando borrador…',
-  academicWorkGenerateNote:
-    'El contenido generado se guardará como borrador para revisión humana antes de publicarse.',
-  academicWorkGenerateSuccessTitle: 'Borrador generado',
-  academicWorkGenerateSuccessIntro:
-    'El borrador se guardó vinculado al trabajo original y ya puede revisarse y editarse.',
-  academicWorkOpenDraftEditor: 'Abrir en el editor de borradores',
-  academicWorkAlreadyHasPost: 'Ya existe una publicación vinculada a este trabajo académico.',
-  academicWorkGenerateError:
-    'No se pudo generar el borrador en este momento. Inténtalo de nuevo en unos instantes.',
+  academicWorkSummaryTitle: 'Resumen auxiliar con IA',
+  academicWorkSummaryIntro:
+    'Genera un resumen y puntos clave para apoyar tu lectura y comprensión de este trabajo.',
+  academicWorkSummaryNote:
+    'Solo de apoyo: este resumen es generado por IA para consulta y nunca crea ni rellena una publicación automáticamente.',
+  academicWorkSummaryRequiresAbstract:
+    'Se necesita un resumen (abstract) en el trabajo para generar el resumen auxiliar con IA.',
+  academicWorkSummaryAction: 'Generar resumen auxiliar con IA',
+  academicWorkSummaryRegenerateAction: 'Generar nuevo resumen auxiliar',
+  academicWorkSummaryGenerating: 'Generando resumen auxiliar…',
+  academicWorkSummaryError:
+    'No se pudo generar el resumen auxiliar en este momento. Inténtalo de nuevo en unos instantes.',
+  academicWorkSummaryHeading: 'Resumen explicativo',
+  academicWorkSummaryKeyPoints: 'Puntos clave',
+  academicWorkWriteDraftTitle: 'Escribir borrador autoral',
+  academicWorkWriteDraftIntro:
+    'Crea un borrador en blanco vinculado a este trabajo académico para redactar tu divulgación científica.',
+  academicWorkWriteDraftAction: 'Escribir borrador sobre este trabajo',
   feedEyebrow: 'Divulgación científica',
   feedTitle: 'Publicaciones',
   feedIntro:
